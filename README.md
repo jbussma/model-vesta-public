@@ -119,3 +119,6 @@ Volgens het concept-rapport (§4.12.3, Tabel 42) en het Achtergrondrapport ASA20
 
 Bij hergebruik of verwerking in modelupdates en rapportages graag verwijzen naar:  
 Jeroen Bussmann / Regionale Expertgroep Duurzaam Energiesysteem (REDE) (2026). *Codebeoordeling Vesta MAIS – Actualisatie Startanalyse aardgasvrije buurten 2026 (commit `0f7a3e4`)*. Eerste versie: 24 november 2026.
+
+## AI Disclosure
+Claude Opus 5.5 is gebruikt voor dit repository:  voor de analyse van de code, impact assessment en de eerste versie van de beschrijving. Ik heb het onderzoek aangestuurd, de issues geselecteerd die daadwerkelijk impact maakten en de beschrijving geredigeerd.
