@@ -131,7 +131,7 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
 
    **B6. Verkeerde factor bij label D in de gevoeligheidsanalyse `G05`**  
    *Locatie:* [GebouwOptieT.dms (r. 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171).  
-   Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B` in plaats van `GA05_factor_D`. De warmtevraag voor D-varianten in gevoeligheidsanalyse `G05` is daardoor circa 25–30% te laag (`G05` te gunstig); op de hoofduitkomsten heeft dit geen effect.
+   Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B`. Bij doellabel D moet dat `GA05_factor_D` zijn. De warmtevraag voor D-varianten in gevoeligheidsanalyse `G05` is daardoor circa 25–30% te laag (`G05` te gunstig); op de hoofduitkomsten heeft dit geen effect.
    *Oplossing:* gebruik GA05_factor_D bij doellabel D. 
    
    **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
