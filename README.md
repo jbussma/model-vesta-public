@@ -24,7 +24,7 @@ Samen zorgen deze issues ervoor dat het model voor naar schatting ongeveer 1 mil
 
    Over hoe deze post behandeld moet worden, zijn twee lezingen mogelijk:
 
-   Het Functioneel Ontwerp boekt de post als baat voor de gebouwgebruiker. Dan hoort er een minteken te staan. In dat geval moet de comfortwinst wel worden meegenomen bij alle technieken die koude kunnen leveren, dus ook bij de warmtepomp (`S1`).
+   Het Functioneel Ontwerp boekt de post als baat voor de gebouwgebruiker. Dan hoort er een minteken te staan. In dat geval moet de comfortwinst wel worden meegenomen bij alle technieken die koude kunnen leveren, dus ook bij de strategie met individuele warmtepomp (`S1`).
 Het informatieblad Koudevraag in de gebouwde omgeving (PBL, maart 2025) stelt dat koudelevering buiten de nationale kosten valt. Dan hoort `Om_ge_comfort` helemaal niet in `K13`.
 
    In geen van beide lezingen is het plusteken juist.
