@@ -20,7 +20,7 @@ Samen zorgen deze issues ervoor dat het model voor naar schatting ongeveer 1 mil
 
 2. **De comfortwinst door koudelevering wordt bij WKO als kostenpost opgeteld (`A2`)**
 
-In kostenpost K13 staat een plusteken voor Om_ge_comfort. In de Startanalyse 2019 stond hier nog een minteken. Sinds een aanpassing in februari 2020 staat er een plus.
+   In kostenpost K13 staat een plusteken voor Om_ge_comfort. In de Startanalyse 2019 stond hier nog een minteken. Sinds een aanpassing in februari 2020 staat er een plus.
 
 Over hoe deze post behandeld moet worden, zijn twee lezingen mogelijk:
 
