@@ -101,17 +101,17 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
 
 3. **B3. Koudeopbrengst in de selectie van WKO-netten is te hoog (alle WKO-varianten, en `S3c`/`S3h` zonder koude)**  
    *Locatie:* [WKO.dms (r. 30)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKO.dms#L30), [WKOWoningData.dms (r. 31–33, 185–199)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOWoningData.dms#L185-L199), [WKOData.dms (r. 133–150)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L133-L150), [WKOIter.dms (r. 82, 170)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOIter.dms#L82) en [20250501_NMDA_Prijzen.csv](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/data/Kentallen/20250501_NMDA_Prijzen.csv).  
-   Bij alle WKO-varianten (`S3b`, `S3c`, `S3d`, `S3g`, `S3h`) staat `KoudeBeschikbaar := true`. Het model rekent het warmtebedrijf dan twee opbrengsten uit koude toe, die allebei meetellen in de contributiemarge waarmee gebouwen voor het WKO-cluster worden geselecteerd:
+   Bij alle WKO-varianten (`S3b`, `S3c`, `S3d`, `S3g`, `S3h`) staat `KoudeBeschikbaar := true`. Het model rekent het warmtebedrijf dan twee opbrengsten uit koude toe, die allebei meetellen in de bijdrage waarmee gebouwen voor het WKO-cluster worden geselecteerd:
    - het maximale vastrecht voor koude van de ACM (`Oj_VastrechtK`, € 234 per jaar, Euro2023 excl. btw);
    - een opbrengst per GJ geleverde koude tegen de volle kleinverbruiksprijs voor elektriciteit (`Oj_Koude`, ongeveer € 61–64 per GJ in 2030).
 
-   Sinds 1 januari 2020 geldt voor systemen waarbij koude nodig is voor de warmtelevering een maximumtarief voor koude. Dat bestaat alleen uit een vast jaarbedrag, zonder variabel tarief per GJ (ACM, *Tarievenbesluit warmteleveranciers 2020*, §7.5). Het vastrecht vormt dus al het volledige toegestane tarief. De opbrengst per GJ telt daar dubbel bovenop.
+   Sinds 1 januari 2020 geldt voor systemen waarbij koude nodig is voor de warmtelevering een maximumtarief voor koude. Dat bestaat alleen uit een vast jaarbedrag, zonder variabel tarief per GJ (ACM, *Tarievenbesluit warmteleveranciers 2020*, §7.5). Het vastrecht vormt dus al het volledige toegestane tarief. 
 
    In de code zijn beide posten in januari 2020 zo ingericht: het koude-vastrecht op 8 januari (commit `e0b03bb`) en de verhoging van de koudeprijs van de vermeden kosten van een airco naar de volle elektriciteitsprijs op 23 januari (commit `ac53b9e`).
 
    Bij `S3c` en `S3h` komt daar nog iets bij. Volgens Tabel 1 van het informatieblad *Koudevraag* is koeling bij deze varianten niet mogelijk. Toch krijgen ook zij koudeopbrengsten, en krijgt het secundaire net 20% extra investering (`1.2 * secundairnet/Ki_wd`).
 
-   *Gevolg:* bij alle WKO-varianten valt de aansluitmarge te hoog uit. Daardoor worden waarschijnlijk te veel gebouwen aan het WKO-cluster toegevoegd, en veranderen zowel de samenstelling van het cluster als de nationale kosten. Dit werkt tegen A3 in, dat WKO in `K13` juist te duur maakt. Hoe groot het netto-effect is, kan alleen een nieuwe modelrun laten zien.
+   *Gevolg:* bij alle WKO-varianten valt de aansluitmarge te hoog uit. Daardoor worden waarschijnlijk te veel gebouwen aan het WKO-cluster toegevoegd, en veranderen zowel de samenstelling van het cluster als de nationale kosten. Dit werkt tegen A2 in, dat WKO in `K13` juist te duur maakt. Hoe groot het netto-effect is, kan alleen een nieuwe run laten zien.
 
    *Oplossing:* tel `Oj_Koude` niet mee in de contributiemarge waar het vastrecht koude al geldt, of beperk de koudeopbrengst tot het ACM-maximum. Zet `KoudeBeschikbaar` op `false` bij `S3c` en `S3h`.
 
