@@ -128,7 +128,7 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
    Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B` in plaats van `GA05_factor_D`. De warmtevraag voor D-varianten in gevoeligheidsanalyse `G05` is daardoor circa 25–30% te laag (`G05` te gunstig); op de hoofduitkomsten heeft dit geen effect.
    *Oplossing:* gebruik GA05_factor_D bij doellabel D. 
    
-    **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
+   **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
    *Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
    De code rekent met `0.0000025 [GJ / GJ]`, terwijl in de originele bron, het *Functioneel Ontwerp Vesta MAIS 3.0* wordt uitgegaan van 2,5 kWh pompenergie per GJ warmte (2,5*0,0036 = 0,009 GJ). De rekenwaarde in de code is daarmee een factor 3.600 te laag, waardoor de variabele pompenergiekosten van restwarmte vrijwel op nul uitkomen (maakt restwarmte enkele tienden van een euro per GJ te goedkoop).
    *Oplossing:* vervang 0.0000025 door 0.009 [GJ / GJ]. 
