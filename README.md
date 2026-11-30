@@ -111,7 +111,9 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
    - **De waarde telt dubbel.** Het vastrecht en de prijs per GJ zijn twee betalingen voor dezelfde dienst. Onder de huidige regels is voor systemen waarbij koude nodig is voor de warmtelevering alleen een vast jaarbedrag toegestaan, zonder variabel tarief per GJ (ACM, *Tarievenbesluit warmteleveranciers 2020*, §7.5).
    - **Bij `S3c` en `S3h` is koeling volgens Tabel 1 van het informatieblad *Koudevraag* niet mogelijk.** Toch krijgen deze varianten koudeopbrengsten en 20% extra investering in het secundaire net (`1.2 * secundairnet/Ki_wd`).
    Ook de hoogte van de waardering is een vraag. Tot 2020 werd koude gewaardeerd tegen de vermeden kosten van een airco: de elektriciteitsprijs gedeeld door het rendement van de airco. Sinds 23 januari 2020 is dat de volle elektriciteitsprijs (commit `ac53b9e`). Het koude-vastrecht kwam op 8 januari 2020 in het model (commit `e0b03bb`). Het plusteken in `K13` volgde op 6 februari 2020 (commit `8e1012d`).
+
    *Gevolg:* bij WKO-varianten valt de aansluitmarge waarschijnlijk te hoog uit. Dat beïnvloedt de omvang en samenstelling van de WKO-clusters, en daarmee de nationale kosten. Hoe groot dat effect is, is uit de gepubliceerde resultaten niet af te leiden. Een vergelijking met de varianten zonder koude (`S3a`, `S3e`, `S3f`) helpt niet, omdat die door hun bron (afstand en capaciteit) op een andere manier worden begrensd. Een run waarin bij WKO de koude uit de selectie wordt gehaald, kan het laten zien.
+
    *Oplossing:* kies één waardering voor koude en gebruik die overal hetzelfde:
    - in de selectie één keer: óf het vastrecht koude, óf een prijs per GJ, niet beide;
    - in de nationale kosten als baat (minteken in `K13`), en dan ook bij andere technieken die kunnen koelen, zoals de lucht-waterwarmtepomp. Of, in lijn met het informatieblad *Koudevraag*, nergens: niet in de selectie en niet in de nationale kosten;
