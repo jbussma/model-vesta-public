@@ -118,22 +118,22 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
    In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvariantH16)` zijn `H16` (op `A1` na) en de noemer `VraagKG` al met `R_AardG` gecorrigeerd. De teller krijgt die factor dus dubbel, waardoor de waarde van klimaatneutraal gas in buurten met een bestaand warmtenet te laag uitvalt, en deze buurten soms onterecht geen klimaatneutraal gas toegeweze krijgen (in ASA2026 alleen gebruikt in de gevoeligheidsanalyses van 0,5 en 1 bcm).
    *Oplossing:* laat de factor (1d - checks/R_StadV) in Besparing weg.
 
-7. **B5. Kopieerfouten in beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
+   **B5. Kopieerfouten in beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
    *Locatie:* [WKOData.dms (r. 84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
    In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) in plaats van `Kj_wd_adm_ewp` (administratie, 2,5%). Bovendien bevat `Ki_wd` de warmtepomp al (`Ki_wd_gebouw + Ki_wd_eWP`), waardoor ook 1% leidingonderhoud over de warmtepomp wordt gerekend. De varianten `s3c`, `s3d`, `s3f` en `s3h` zijn daardoor 1 procentpunt per jaar (en mogelijk 2 procentpunt per jaar) van de warmtepompinvestering ($\times$ `Leercurves/OenM`) te duur.
    *Oplossing:* gebruik Kj_wd_adm_ewp in Kj_wd_adm, en reken het leidingonderhoud over Ki_wd_gebouw in plaats van Ki_wd. Doe dat in alle drie de bestanden.
 
-8. **B6. Verkeerde factor bij label D in de gevoeligheidsanalyse `G05`**  
+   **B6. Verkeerde factor bij label D in de gevoeligheidsanalyse `G05`**  
    *Locatie:* [GebouwOptieT.dms (r. 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171).  
    Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B` in plaats van `GA05_factor_D`. De warmtevraag voor D-varianten in gevoeligheidsanalyse `G05` is daardoor circa 25–30% te laag (`G05` te gunstig); op de hoofduitkomsten heeft dit geen effect.
    *Oplossing:* gebruik GA05_factor_D bij doellabel D. 
    
-10. **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
+    **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
    *Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
    De code rekent met `0.0000025 [GJ / GJ]`, terwijl in de originele bron, het *Functioneel Ontwerp Vesta MAIS 3.0* wordt uitgegaan van 2,5 kWh pompenergie per GJ warmte (2,5*0,0036 = 0,009 GJ). De rekenwaarde in de code is daarmee een factor 3.600 te laag, waardoor de variabele pompenergiekosten van restwarmte vrijwel op nul uitkomen (maakt restwarmte enkele tienden van een euro per GJ te goedkoop).
    *Oplossing:* vervang 0.0000025 door 0.009 [GJ / GJ]. 
 
-11. **B8. Kosten voor de meterkast worden wel berekend, maar komen niet door in de resultaten**    
+   **B8. Kosten voor de meterkast worden wel berekend, maar komen niet door in de resultaten**    
    *Locatie:* [GebouwOptieT.dms (r. 121–124 en 146–147)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L121-L147), [AllocatieResultatenComponent.dms (r. 116–122)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms#L116-L122) en [PlanregioResults.dms (K09, r. 1117–1131)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1117-L1131).
    Volgens het concept-rapport (§4.12.3, Tabel 42) en het Achtergrondrapport ASA2026 (Tabel 54, p. 111) maken de kosten voor het aanpassen van de meterkast onderdeel uit van de strategieën. In de code wordt `Ki_Meterkast` (€ 1.200 / € 850 met warmtepomp, € 400 / € 300 zonder) echter alleen opgeteld in `Ki_totaal` en `Ki30_totaal`. Die twee grootheden worden sinds januari 2020 (commit `37c7e3b`) nergens meer uitgelezen. De uiteindelijke resultaten nemen wel `Ki30_LO`, `Ki20_LO`, `Ki15_LO`, `Ki_GV`, `Ki_LTAS` en `Ki_pm` over, maar niet `Ki_Meterkast`. 
    *Oplossing:* Neem Ki_Meterkast mee in Ki30_LO, of als aparte post in de allocatie en K09, zoals bij Ki_pm.
