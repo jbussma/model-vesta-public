@@ -18,8 +18,20 @@ Samen zorgen deze issues ervoor dat het model voor naar schatting ongeveer 1 mil
 1. **Isolatiekosten worden niet gecorrigeerd voor woningen op een bestaand warmtenet (`A1`)**  
    Bij vrijwel alle kostenposten voor nieuwe maatregelen vermenigvuldigt het model met `R_AardG` (`1 - R_StadV`), het aandeel woningen dat nog op aardgas zit. Bij de isolatiekosten (`K08`, `K19`, `K21`) ontbreekt die factor. In buurten met een bestaand net worden daardoor isolatiekosten gerekend voor álle woningen, inclusief woningen die al op het warmtenet zitten. Het gaat om 937 buurten ($\ge 50$ woningen) met in totaal 1,17 miljoen woningen, waarvan 0,43 miljoen al aangesloten. Een eerste schatting op basis van de gepubliceerde resultaten laat zien dat na correctie in circa 190 buurten (75.000 woningen) de goedkoopste strategie verschuift, meestal van stadswarmte (`S2`) naar `S3` of `S1`. Daarnaast verschuift vaak de 'robuustheid' van buurten die voor stadswarmte zijn aangemerkt.
 
-2. **De comfortwinst door koudelevering wordt bij WKO als kostenpost opgeteld  (`A2`)**  
-   In kostenpost `K13` staat een plusteken voor `Om_ge_comfort`. In de Startanalyse 2019 stond hier nog een minteken; sinds 2020 is dit aangepast en staat er een plus. Het Functioneel Ontwerp vermeldt deze post als baat voor de gebouwgebruiker, terwijl het informatieblad *Koudevraag in de gebouwde omgeving* (maart 2025) stelt dat koudelevering buiten de nationale kosten valt. In het eerste geval zou een minteken kloppen. Dan  zou de comfortwinst voor alle warmtetechnieken die ook koude kunnen leveren moeten worden meegenomen (dus ook bij warmtepompen 'S1'). In het tweede geval zou 'Om_ge_comfort' helemaal niet gebruikt moeten worden. Het plusteken is in beide gevallen incorrect en leidt tot een forse verschuiving in de uitkomsten. Door dit issue worden WKO-varianten namelijk € 110–225 per aangesloten woning per jaar te duur gerekend. Dit kan teruggevonden worden in de gepubliceerde resultaten, waar `K13` stijgt met € 38–61 per GJ koude (en € 0 bij varianten zonder koude). Een eerste schatting op basis van de gepubliceerde resultaten laat zien dat na correctie in circa 1314 buurten (600.000 woningen) de goedkoopste strategie verschuift, zowel van een warmtenet (`S2` - 230.000 woningen) naar `S3` als van warmtepompen (`S1` - 370.000 woningen) naar `S3`. Dit issue heeft daarmee de grootste impact.
+2. **De comfortwinst door koudelevering wordt bij WKO als kostenpost opgeteld (`A2`)**
+
+In kostenpost K13 staat een plusteken voor Om_ge_comfort. In de Startanalyse 2019 stond hier nog een minteken. Sinds een aanpassing in februari 2020 staat er een plus.
+
+Over hoe deze post behandeld moet worden, zijn twee lezingen mogelijk:
+
+Het Functioneel Ontwerp boekt de post als baat voor de gebouwgebruiker. Dan hoort er een minteken te staan. In dat geval moet de comfortwinst wel worden meegenomen bij alle technieken die koude kunnen leveren, dus ook bij de warmtepomp (S1).
+Het informatieblad Koudevraag in de gebouwde omgeving (PBL, maart 2025) stelt dat koudelevering buiten de nationale kosten valt. Dan hoort Om_ge_comfort helemaal niet in K13.
+
+In geen van beide lezingen is het plusteken juist.
+
+Het effect is groot. WKO-varianten met koeling worden € 110–225 per aangesloten woning per jaar te duur gerekend. Dat is terug te zien in de gepubliceerde resultaten: K13 stijgt met € 38–61 per GJ koude, en niet bij varianten zonder koude.
+
+Een eerste schatting op basis van de gepubliceerde resultaten laat zien dat na het weglaten van de term in circa 1.300 buurten de goedkoopste strategie verandert. Ongeveer 680.000 woningen wisselen daardoor van techniek, vooral naar WKO (S3): circa 370.000 woningen van de warmtepomp (S1) en circa 230.000 van een warmtenet (S2). Daarmee heeft dit punt van alle bevindingen landelijk de grootste impact.
 
 Daarnaast zijn er kleinere issues vastgesteld (`B1`–`B8`), waaronder een onbeschreven opslag op alle elektriciteit per buurt via het landelijke warmtepompaandeel (`B2`), koudeverkoop in de selectie voor 70 °C-WKO-netten (`B3`), een dubbele correctie bij klimaatneutraal gas (`B4`), kopieerfouten in beheer en onderhoud van collectieve warmtepompen (`B5`), een verkeerde factor in gevoeligheidsanalyse `G05` (`B6`), een eenhedenfout in de pompenergie van industriële restwarmte (`B7`) en in de laatste versies het niet meenemen van kosten voor de meterkast bij warmtepompen (`B8`).
 
