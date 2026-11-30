@@ -108,6 +108,10 @@ Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen b
    De waarde telt dubbel: het vastrecht en de prijs per GJ zijn twee betalingen voor dezelfde dienst. Onder de huidige regels is voor systemen met verplichte koude alleen een vast jaarbedrag toegestaan (ACM, Tarievenbesluit warmteleveranciers 2020, §7.5).
    Bij S3c en S3h is koeling volgens Tabel 1 van het informatieblad Koudevraag niet mogelijk. Toch krijgen deze varianten koudeopbrengsten en 20% extra investering in het secundaire net.
    Ook de hoogte van de waardering is een vraag. In 2019 werd koude gewaardeerd tegen de vermeden kosten van een airco. Sinds januari 2020 is dat de volle elektriciteitsprijs (commit ac53b9e).
+   *Oplossing:* kies één waardering voor koude en gebruik die overal hetzelfde:
+   in de selectie één keer: óf het vastrecht koude, óf een prijs per GJ, niet beide;
+   in de nationale kosten als baat (minteken in K13), en dan ook bij andere technieken die kunnen koelen, zoals de lucht-waterwarmtepomp. Of,      in lijn met het informatieblad Koudevraag, nergens: niet in de selectie en niet in de nationale kosten;
+   zet KoudeBeschikbaar op false bij S3c en S3h.
 
    **B4. Dubbele correctie in de berekening van de waarde van klimaatneutraal gas**  
    *Locatie:* [Combineer.dms (r. 821–829)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/CombineerRuns/Combineer.dms#L821-L829) en [PlanregioResults.dms (VraagKG, r. 46–53)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L46-L53).  
