@@ -1,6 +1,6 @@
-## Bijlage: sinds wanneer zitten de bevindingen in de code?
+## Tijdlijn van de gevonden issues
 
-Gebaseerd op de commitgeschiedenis van de branch `ActualisatieStartanalyse2026` (pbl-nl/model-vesta-public). De geschiedenis begint op 22 juli 2019, met de overname van Vesta 3.5 beta (basis van de Startanalyse 2019). Wat al in die eerste versie stond, is hier aangeduid als "uiterlijk 2019". De Startanalyse 2019 is de versie van oktober 2019 (commit `4c83c11`).
+Gebaseerd op de geschiedenis van de branch `ActualisatieStartanalyse2026` (pbl-nl/model-vesta-public). De geschiedenis begint op 22 juli 2019, met de overname van Vesta 3.5 beta (basis van de Startanalyse 2019). Wat al in die eerste versie stond, is hier aangeduid als "uiterlijk 2019". De Startanalyse 2019 is de versie van oktober 2019 (commit `4c83c11`).
 
 | Bevinding | In de code sinds | Commit | Toelichting |
 |---|---|---|---|
