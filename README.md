@@ -1,153 +1,143 @@
 # Codereview Vesta MAIS – Actualisatie Startanalyse aardgasvrije buurten 2026 (ASA2026)
 
 Onderzochte code: [pbl-nl/model-vesta-public](https://github.com/pbl-nl/model-vesta-public/tree/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d), branch `ActualisatieStartanalyse2026`, commit `0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d`.  
-Datum: 24 november 2026 · Auteur: Jeroen Bussmann – Regionale Expertgroep Duurzaam Energiesysteem (REDE)
+Eerste versie: 24 november 2026 · Bijgewerkt: december 2026 · Auteur: Jeroen Bussmann – Regionale Expertgroep Duurzaam Energiesysteem (REDE)
+
+> Status (december 2026)
+> Deze punten zijn met het PBL gedeeld. We zijn met elkaar in gesprek. In afwachting daarvan zijn de eerdere, voorlopige schattingen van de effecten op de uitkomsten van deze pagina gehaald, zodat het PBL eerst de gelegenheid krijgt de punten te duiden.
+> Deze pagina beschrijft waar de code afwijkt van de beschrijving in de rapportages, of van wat wij zouden verwachten. Ze doet geen uitspraak over de waarde van de Startanalyse als geheel.
 
 ## Inleiding
 
-Dit document bevat de bevindingen van een onafhankelijke codebeoordeling van Vesta MAIS, zoals gebruikt voor de *Actualisatie Startanalyse aardgasvrije buurten 2026* (ASA2026). De beoordeling bevat 2 grote issues (categorie A) en 8 kleinere issues (categorie B). Omdat het tabblad *Issues* op de GitHub-repository van het PBL is uitgeschakeld, zijn de bevindingen hier openbaar vastgelegd.
+Dit document bevat bevindingen bij het lezen van de code van Vesta MAIS, zoals gebruikt voor de *Actualisatie Startanalyse aardgasvrije buurten 2026* (ASA2026). Er zijn twee hoofdpunten (categorie A) en acht kleinere punten (categorie B). Omdat het tabblad *Issues* op de GitHub-repository van het PBL is uitgeschakeld, zijn de bevindingen hier vastgelegd.
 
-De review is uitgevoerd door de Regionale Expertgroep Duurzaam Energiesysteem (REDE), een onafhankelijke expertgroep van bewoners in de regio Holland Rijnland. De aanleiding voor deze review was een sterk afwijkende uitkomst voor buurten met een bestaand stadswarmtenet in Leiden en Leiderdorp. Daarna is de volledige broncode nagelopen.
+De Regionale Expertgroep Duurzaam Energiesysteem (REDE) is een groep bewoners in de regio Holland Rijnland die meekijkt met het energiebeleid. Aanleiding was een opvallende uitkomst voor buurten met een bestaand stadswarmtenet in Leiden en Leiderdorp. Daarna is de rest van de code nagelopen.
 
 ## Samenvatting
 
-Twee issues (`A1` en `A2`) hebben landelijk en lokaal de grootste impact op de uitkomsten en de voorkeursstrategie per buurt. Deze zitten al sinds de eerste versie van de Startanalyse (2020) in het model. Gemeenten hebben die cijfers gebruikt voor hun plannen voor de warmtetransitie en vaak ook voor hun Transitievisie Warmte.
+1. **Isolatiekosten bij woningen op een bestaand warmtenet (`A1`)**  
+   Volgens het Achtergrondrapport ASA2026 (§4.1) en de Gebruikershandleiding (§4.4) worden in buurten met een bestaand warmtenet alle kosten verminderd met het aandeel woningen op dat net. In de code gebeurt dat voor bijna alle kostenposten, maar niet voor de isolatiekosten (`K08`, `K19`, `K21`). Dat kan een bewuste modelkeuze zijn, maar dan wijkt de beschrijving af van de berekening.
 
-Samen zorgen deze issues ervoor dat het model voor naar schatting ongeveer 1 miljoen woningen een andere warmtetechniek aanwijst als optie met de laagste nationale kosten. De verschuiving gaat vooral van warmtepompen 'S1' en stadswarmte 'S2' naar strategie lage-temperatuur warmtenetten 'S3'. Dat vraagt om een herbeoordeling van de keuzes die gemeenten en andere beleidsmakers op basis van deze gegevens hebben gemaakt, en om een heranalyse van rapporten die op de Startanalyse voortbouwen.
+2. **Koude in de WKO-varianten (`A2`)**  
+   Volgens het informatieblad *Koudevraag in de gebouwde omgeving* (PBL, 2025) vallen de kosten voor koudelevering buiten de vergelijking. In de code wordt in de WKO-varianten in `K13` een post voor koude opgeteld, die in de code "comfortwinst" heet. Dat gebeurt ook bij `S3c` en `S3h`, die volgens het informatieblad niet kunnen koelen.
 
-1. **Isolatiekosten worden niet gecorrigeerd voor woningen op een bestaand warmtenet (`A1`)**  
-   Bij vrijwel alle kostenposten voor nieuwe maatregelen vermenigvuldigt het model met `R_AardG` (`1 - R_StadV`), het aandeel woningen dat nog op aardgas zit. Bij de isolatiekosten (`K08`, `K19`, `K21`) ontbreekt die factor. In buurten met een bestaand net worden daardoor isolatiekosten gerekend voor álle woningen, inclusief woningen die al op het warmtenet zitten. Het gaat om 937 buurten ($\ge 50$ woningen) met in totaal 1,17 miljoen woningen, waarvan 0,43 miljoen al aangesloten. Een eerste schatting op basis van de gepubliceerde resultaten laat zien dat na correctie in circa 190 buurten (75.000 woningen) de goedkoopste strategie verschuift, meestal van stadswarmte (`S2`) naar `S3` of `S1`. Daarnaast verschuift vaak de 'robuustheid' van buurten die voor stadswarmte zijn aangemerkt.
+Daarnaast zijn er kleinere punten (`B1`–`B8`): een onbeschreven opslag op elektriciteit (`B2`), koude in de selectie voor WKO-netten (`B3`), de correctie bij klimaatneutraal gas (`B4`), beheer en onderhoud van collectieve warmtepompen (`B5`), een factor in gevoeligheidsanalyse `G05` (`B6`), de pompenergie van industriële restwarmte (`B7`) en de kosten voor de meterkast (`B8`).
 
-2. **De comfortwinst door koudelevering wordt bij WKO als kostenpost opgeteld (`A2`)**
-
-   In kostenpost `K13` staat een plusteken voor `Om_ge_comfort`. In de Startanalyse 2019 stond hier nog een minteken. Sinds een aanpassing in februari 2020 staat er een plus.
-
-   Over hoe deze post behandeld moet worden, zijn twee lezingen mogelijk:
-
-   Het Functioneel Ontwerp boekt de post als baat voor de gebouwgebruiker. Dan hoort er een minteken te staan. In dat geval moet de comfortwinst wel worden meegenomen bij alle technieken die koude kunnen leveren, dus ook bij de strategie met individuele warmtepomp (`S1`).
-Het informatieblad Koudevraag in de gebouwde omgeving (PBL, maart 2025) stelt dat koudelevering buiten de nationale kosten valt. Dan hoort `Om_ge_comfort` helemaal niet in `K13`.
-
-   In geen van beide lezingen is het plusteken juist.
-
-   Het effect is groot. WKO-varianten met koeling worden € 110–225 per aangesloten woning per jaar te duur gerekend. Dat is terug te zien in de gepubliceerde resultaten: `K13` stijgt met € 38–61 per GJ koude, en niet bij varianten zonder koude.
-
-   Een eerste schatting op basis van de gepubliceerde resultaten laat zien dat na het weglaten van de term in circa 1.300 buurten de goedkoopste strategie verandert. Ongeveer 680.000 woningen wisselen daardoor van techniek, vooral naar WKO (`S3`): circa 370.000 woningen van de warmtepomp (`S1`) en circa 230.000 van een warmtenet (`S2`). Daarmee heeft dit punt van alle bevindingen landelijk de grootste impact.
-
-Daarnaast zijn er kleinere issues vastgesteld (`B1`–`B8`), waaronder een onbeschreven opslag op alle elektriciteit per buurt via het landelijke warmtepompaandeel (`B2`), koudeverkoop in de selectie voor WKO-netten (`B3`), een dubbele correctie bij klimaatneutraal gas (`B4`), kopieerfouten in beheer en onderhoud van collectieve warmtepompen (`B5`), een verkeerde factor in gevoeligheidsanalyse `G05` (`B6`), een eenhedenfout in de pompenergie van industriële restwarmte (`B7`) en in de laatste versies het niet meenemen van kosten voor de meterkast bij warmtepompen (`B8`).
-
-De issues werken niet allemaal dezelfde kant op. `A1` benadeelt strategieën met een grote isolatiestap (`S1`, `S3`) in buurten met een bestaand warmtenet. `A2` en `B5` maken WKO/warmtenetten te duur (`B7` maakt industriële restwarmte iets te goedkoop). `A2` en `B2` maken warmtepompstrategieën respectievelijk te goedkoop en te duur.
+De punten werken niet allemaal dezelfde kant op. Sommige maken warmtepompen relatief duurder, andere warmtenetten. Wat het gezamenlijke effect op de uitkomsten is, kan het PBL het best met een modelrun vaststellen.
 
 ## Wat is bekeken
 
-* **Code en invoerbestanden:** Repository [pbl-nl/model-vesta-public](https://github.com/pbl-nl/model-vesta-public/tree/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d), branch `ActualisatieStartanalyse2026`, commit `0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d` (kentallen, installaties, energieprijzen en bronnen).
-* **Gepubliceerde buurtresultaten:** Eerder gedownloade gemeentebestanden, waarin variant `S3g` nog als `s3g_D_WKO15_15` staat (van vóór de aanpassing van `S3g` in ASA2026).
+* **Code en invoerbestanden:** repository [pbl-nl/model-vesta-public](https://github.com/pbl-nl/model-vesta-public/tree/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d), branch `ActualisatieStartanalyse2026`, commit `0f7a3e4` (kentallen, installaties, energieprijzen en bronnen).
+* **Gepubliceerde buurtresultaten:** de gemeentepakketten van de ASA2026.
 * **Documentatie:**
-  * *Concept verdiepend rapport Startanalyse 2025* (PBL, 27 februari 2025)
-  * *Advies van CE Delft over de validatiesessies* (maart 2025)
+  * *Achtergrondrapport ASA2026* (PBL, oktober 2026)
+  * *Gebruikershandleiding Startanalyse 2025* (PBL, maart 2025)
   * *Informatieblad Koudevraag in de gebouwde omgeving* (PBL, maart 2025, publicatie 5840)
-  * *Achtergrondrapport Startanalyse 2020* (PBL, 15 april 2022, publicatie 4917)
+  * *Advies van CE Delft over de validatiesessies* (maart 2025)
+  * *Achtergrondrapport Startanalyse 2020* (PBL, april 2022, publicatie 4917)
   * *Functioneel Ontwerp Vesta MAIS 3.0 / 5.0* (PBL)
-  * *Definitief Achtergrondrapport ASA2026* (PBL, 7 oktober 2026)
 
-De ruimtelijke brondata (BAG-koppeling, energielabels, CBS-verbruik, bestaande netten en de bronnenlijst) zitten niet in de openbare repository en zijn dus niet gecontroleerd.
+Niet bekeken zijn de ruimtelijke brondata (BAG-koppeling, energielabels, CBS-verbruik, bestaande netten, bronnenlijst), want die zitten niet in de openbare repository. Volgens het PBL worden er ook nabewerkingen buiten het model gedaan. Die zijn in de code niet te zien.
 
 ---
 
-## A. Belangrijke issues
+## A. Hoofdpunten
 
-### A1. Isolatiekosten niet gecorrigeerd voor woningen op een bestaand warmtenet
+### A1. Isolatiekosten bij woningen op een bestaand warmtenet
 
 **Locatie:** `model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms` — [R_AardG (r. 15–16)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L15-L16), [K08 (r. 1107–1115)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1107-L1115), [K19 (r. 1238)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1238) en [K21 (r. 1264)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1264).
 
-`R_AardG = 1 - R_StadV` geeft het aandeel van de buurt aan dat nog op aardgas zit. Het model vermenigvuldigt vrijwel alle kosten van nieuwe maatregelen met `R_AardG`, maar bij `K08` ontbreekt die factor:
+**Beschrijving.** Het Achtergrondrapport ASA2026 (§4.1, p. 46–47) en de Gebruikershandleiding (§4.4, p. 34–35) beschrijven dat een buurt met een bestaand warmtenet eerst wordt doorgerekend alsof er geen net is. Daarna worden alle kosten verminderd met het aandeel woningen op het bestaande net. Voor die woningen wordt in S1 de warmte ingevuld zoals bij S2.
+
+**Berekening.** `R_AardG = 1 - R_StadV` is het aandeel van de buurt dat nog op aardgas zit. De code vermenigvuldigt `K04`, `K05`, `K07`, `K09` en `K15` met `R_AardG`, en rekent bij een bestaand net geen transportleidingen (`K06`). Bij `K08` ontbreekt de factor:
 
 ```dms
 K08_Gebouw_schil := Maatschappelijk/gebouwen/Kmi_GebouwVerbetering - Origkosten/table/K08_Gebouw_schil
 ```
 
-Direct daaronder staat `K09` ([r. 1117–1131](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1117-L1131)), waar `R_AardG` wél voor elke term staat (`Kmi_30`, `_20`, `_15`, LTAS, proceskosten en inpandige kosten). Ook `K04`, `K05`, `K07` en `K15` bevatten deze factor.
+Daardoor worden in alle varianten met label B ook de woningen op het bestaande net naar label B geïsoleerd. Het model rekent voor die woningen wel een iets lagere warmte-inkoop (`K11`), maar geen warmtepomp en geen lage-temperatuurafgifte. In de Gebruikershandleiding staat bij H01 dat de warmtevraag door isolatie ook bij bestaande warmtenetten daalt. Dat de isolatiekosten niet met het correctiepercentage worden verminderd, staat nergens beschreven.
 
-Hierdoor worden in buurten met een bestaand warmtenet isolatiekosten gerekend voor álle woningen, ook voor woningen die al op het warmtenet zitten. De energiekosten worden wel gecorrigeerd, de isolatiekosten niet. Strategieën met veel isolatie (label B: `S1`, `S3`) vallen daardoor relatief duurder uit dan strategieën met weinig isolatie (label D).
+**Gevolg voor de vergelijking.** S2 en S3 hebben naast label B ook varianten met label D, S1 niet. In een buurt met een bestaand warmtenet is S1 daardoor in feite een warmtepomp voor de woningen op aardgas, plus S2 met label B voor de woningen op het net. Wie S1 vergelijkt met een variant met label D, vergelijkt dus ook twee verschillende keuzes voor de isolatie van de woningen op het net.
 
-**Oplossing:** Vermenigvuldig `K08`, `K19` en `K21` met `R_AardG`, analoog aan `K09`.
+**Mogelijke oplossingen.**
+1. Het model aanpassen aan de beschrijving: `K08`, `K19` en `K21` vermenigvuldigen met `R_AardG`, zoals bij `K09` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
+2. De beschrijving aanpassen aan het model, als het een bewuste keuze is. Dan is het voor gemeenten goed te weten dat het verschil tussen S1 en de varianten met label D in deze buurten voor een groot deel uit de isolatie van woningen op het net bestaat.
 
-### A2. Koudelevering in WKO-varianten als kosten geteld in plaats van als baat
+### A2. Koude in de WKO-varianten
 
 **Locatie:** [PlanregioResults.dms (K13, r. 1176)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1176), met opbouw in [WKOWoningData.dms (r. 186–199)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOWoningData.dms#L186-L199) en [WKOUtilData.dms (r. 175–184)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOUtilData.dms#L175-L184).
 
-Kostenpost `K13` (inkoop elektriciteit) bevat deze regel met een plusteken:
+**Beschrijving.** Volgens het informatieblad *Koudevraag* (p. 6 en p. 9) worden de kosten voor koudelevering niet berekend en vallen ze buiten de vergelijking. Het Achtergrondrapport ASA2026 (§5.7.7) zegt dat de koudevraag niet integraal in de nationale kosten wordt meegenomen. Volgens Tabel 1 van het informatieblad kunnen `S3c`, `S3f` en `S3h` niet koelen.
+
+**Berekening.** In de WKO-varianten (`S3b`, `S3c`, `S3d`, `S3g`, `S3h`) staat `KoudeBeschikbaar := true`. Het werkelijke elektriciteitsverbruik voor koeling wordt dan meegerekend: de collectieve warmtepomp (SPF 30), pompenergie en leidingverlies. Dat kan een keuze zijn, omdat koeling bijdraagt aan de regeneratie van de bron. Daarnaast bevat `K13` deze regel:
 
 ```dms
 + R_AardG * StateNaAllocatie/totaal/jaarlijks/ge/Om_ge_comfort //jaarlijkse comfortwinst nieuwe warmtenetten
 ```
 
-`Om_ge_comfort` is in de code gedefinieerd als *"jaarlijkse maatschappelijke opbrengsten in de vorm van comfort door koudelevering"* (geleverde koude $\times$ eindgebruikersprijs elektriciteit gedeeld door 1,00 voor woningen en 1,56 voor utiliteit). Een maatschappelijke opbrengst wordt hier dus bij een kostenpost opgeteld. In de Startanalyse 2019 stond nog een minteken; sinds februari 2020 is dit per abuis aangepast en staat er een plus.
+`Om_ge_comfort` is in de code omschreven als *"jaarlijkse maatschappelijke opbrengsten in de vorm van comfort door koudelevering"*: de geleverde koude maal de eindgebruikersprijs voor elektriciteit. Die post wordt bij de kosten opgeteld. Hij staat los van het werkelijke elektriciteitsverbruik voor koeling, en ook los van de regeneratie, die als vaste opslag van 25% op de WKO-investering wordt gerekend. Tot februari 2020 stond hier een minteken.
 
-Een regressieanalyse over 1.695 gepubliceerde buurten ($\ge 50$ woningen, geen bestaand net, $< 3\%$ utiliteit) bevestigt dit. Bij alle WKO-varianten met koude stijgt K13 met € 38–61 per GJ koude. Bij varianten zonder koude (s3a, s3e) is er geen verband. WKO-varianten met koeling worden hierdoor € 110–225 per aangesloten woning per jaar te duur gerekend. Bovendien stelt het informatieblad Koudevraag in de gebouwde omgeving (PBL, maart 2025, publicatie 5840) dat koudelevering buiten de nationale kosten valt.
+De post is ook terug te zien in de gepubliceerde buurtresultaten: in de WKO-varianten neemt `K13` toe met de koudevraag, in de varianten zonder koude niet.
 
-**Oplossing:** Verwijder de term uit `K13` in lijn met het informatieblad, of neem haar met een minteken op als comfortbaat (mits koeling bij andere strategieën, zoals lucht-water- (S1a) en bodem-waterwarmtepompen (S1b), op gelijke wijze wordt gewaardeerd).
+Welke varianten de post krijgen, sluit niet aan op Tabel 1: `S3c` en `S3h` krijgen hem wel, terwijl ze niet kunnen koelen. `S1`, `S3a` en `S3e` krijgen hem niet, terwijl ze wel kunnen koelen. Het informatieblad (p. 9) stelt juist voor om, als koude wordt meegewogen, de kosten van een airco op te tellen bij strategieën die níét kunnen koelen.
+
+**Mogelijke oplossingen.**
+1. De term uit `K13` halen, in lijn met het informatieblad, en `KoudeBeschikbaar` alleen gebruiken voor varianten die volgens Tabel 1 kunnen koelen (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
+2. Koude als baat opnemen (minteken), en dan op dezelfde manier bij alle technieken die kunnen koelen, ook bij lucht-water- en bodemwarmtepompen (`S1a`, `S1b`).
+3. In de beschrijving opnemen hoe koude in de WKO-varianten wordt meegeteld.
 
 ---
 
-## B. Kleinere issues
+## B. Kleinere punten
 
-   **B1. Terugvaloptie `LokalePraktijkFactor` pakt het eerste woningtype in de buurt**  
-   *Locatie:* [BebouwingsComponentT.dms (r. 262–270)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/BebouwingsComponentT.dms#L262-L270).  
-   De terugvaloptie zoekt achtereenvolgens op `buurt+woningtype`, buurt, wijk en gemeente, maar het invoerbestand bevat alleen regels per `buurt+woningtype`. Een `rjoin` op buurtcode pakt daardoor de factor van het eerste woningtype in die buurt in plaats van een buurtgemiddelde. Een ontbrekend woningtype krijgt zo de factor van een ander type.
-   *Oplossing:* gebruik als terugval een gewogen gemiddelde over de woningtypen in de buurt, of neem in het invoerbestand ook regels per buurt, wijk en gemeente op.
+**B1. Terugvaloptie `LokalePraktijkFactor` pakt het eerste woningtype in de buurt**  
+*Locatie:* [BebouwingsComponentT.dms (r. 262–270)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/BebouwingsComponentT.dms#L262-L270).  
+De terugvaloptie zoekt achtereenvolgens op buurt+woningtype, buurt, wijk en gemeente. Het invoerbestand bevat echter alleen regels per buurt+woningtype. Een `rjoin` op buurtcode pakt daardoor de factor van het eerste woningtype in die buurt in plaats van een buurtgemiddelde.  
+*Mogelijke oplossing:* gebruik als terugval een gewogen gemiddelde over de woningtypen in de buurt, of neem in het invoerbestand ook regels per buurt, wijk en gemeente op.
 
-   **B2. Onverklaarde opslag op alle elektriciteit per buurt via landelijk aandeel (`Kj_OpslagWP`)**  
-   *Locatie:* [PlanregioResults.dms (r. 1008–1018 en r. 1180)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1008-L1018).  
-   Via `Kj_OpslagWP` komt op *al* het elektriciteitsgebruik in de buurt — dus ook op het gewone huishoudelijke verbruik — een opslag van € 0,005 per kWh maal het landelijke aandeel aansluitingen met een warmtepomp in die specifieke run (`AandeelWP_NL`), opgeteld bij `K13`. Doordat wordt vermenigvuldigd met het landelijke warmtepompaandeel in de gekozen run, krijgt een run met veel warmtepompen (`S1`) een hogere opslag dan een run zonder (`S2`), wat `S1` ca. € 15–20 per woning per jaar duurder maakt. De post wordt niet genoemd in het achtergrondrapport (mogelijk is het een ongedocumenteerde correctie voor hogere stroomprijzen in de winter).
-   *Oplossing:* documenteer de opslag en de onderbouwing. Als het om hogere winterprijzen voor warmtepompen gaat: reken de opslag per buurt over het extra stroomverbruik van warmtepompen, in plaats van over al het stroomverbruik met het landelijke aandeel.
+**B2. Onbeschreven opslag op elektriciteit via het landelijke warmtepompaandeel (`Kj_OpslagWP`)**  
+*Locatie:* [PlanregioResults.dms (r. 1008–1018 en r. 1180)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1008-L1018).  
+Via `Kj_OpslagWP` komt op al het elektriciteitsgebruik in de buurt, ook het gewone huishoudelijke verbruik, een opslag van € 0,005 per kWh maal het landelijke aandeel warmtepompen in de betreffende run (`AandeelWP_NL`). Een run met veel warmtepompen (`S1`) krijgt zo een hogere opslag dan een run zonder (`S2`). De post wordt niet genoemd in het Achtergrondrapport. Mogelijk gaat het om hogere stroomprijzen in de winter.  
+*Mogelijke oplossing:* beschrijf de opslag en de onderbouwing. Gaat het om hogere winterprijzen voor warmtepompen, reken de opslag dan per buurt over het extra stroomverbruik van warmtepompen.
 
-   **B3. Koude telt inconsistent mee bij WKO: in de selectie als opbrengst, in de nationale kosten als kosten (alle WKO-varianten; `S3c`/`S3h` zonder koude)**  
-   *Locatie:* [WKO.dms (r. 30)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKO.dms#L30), [WKOWoningData.dms (r. 31–33, 185–199)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOWoningData.dms#L185-L199), [WKOData.dms (r. 133–150)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L133-L150), [WKOIter.dms (r. 82, 170)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOIter.dms#L82) en [20250501_NMDA_Prijzen.csv](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/data/Kentallen/20250501_NMDA_Prijzen.csv).  
-   Bij alle WKO-varianten (`S3b`, `S3c`, `S3d`, `S3g`, `S3h`) staat `KoudeBeschikbaar := true`. Bij de selectie van gebouwen voor het WKO-cluster telt koude dan mee als opbrengst voor het warmtebedrijf, via twee posten:
-   - het maximale vastrecht voor koude van de ACM (`Oj_VastrechtK`, € 234 per jaar, Euro2023 excl. btw);
-   - een opbrengst per GJ geleverde koude tegen de volle kleinverbruiksprijs voor elektriciteit (`Oj_Koude`, circa € 61 per GJ in 2030).
-   Dat kan een bewuste keuze zijn: de opbrengst als benadering van de maatschappelijke waarde van koeling. Maar de behandeling is op drie punten niet consistent:
-   - **In de nationale kosten telt dezelfde koude als kosten** (`A2`), in plaats van als baat. De koude helpt dus om een WKO-net te laten ontstaan, en maakt het daarna in de vergelijking tussen strategieën duurder.
-   - **De waarde telt dubbel.** Het vastrecht en de prijs per GJ zijn twee betalingen voor dezelfde dienst. Onder de huidige regels is voor systemen waarbij koude nodig is voor de warmtelevering alleen een vast jaarbedrag toegestaan, zonder variabel tarief per GJ (ACM, *Tarievenbesluit warmteleveranciers 2020*, §7.5).
-   - **Bij `S3c` en `S3h` is koeling volgens Tabel 1 van het informatieblad *Koudevraag* niet mogelijk.** Toch krijgen deze varianten koudeopbrengsten en 20% extra investering in het secundaire net (`1.2 * secundairnet/Ki_wd`).
-   Ook de hoogte van de waardering is een vraag. Tot 2020 werd koude gewaardeerd tegen de vermeden kosten van een airco: de elektriciteitsprijs gedeeld door het rendement van de airco. Sinds 23 januari 2020 is dat de volle elektriciteitsprijs (commit `ac53b9e`). Het koude-vastrecht kwam op 8 januari 2020 in het model (commit `e0b03bb`). Het plusteken in `K13` volgde op 6 februari 2020 (commit `8e1012d`).
+**B3. Koude in de selectie voor WKO-clusters**  
+*Locatie:* [WKO.dms (r. 30)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKO.dms#L30), [WKOData.dms (r. 133–150)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L133-L150), [WKOIter.dms (r. 82, 170)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOIter.dms#L82) en [20250501_NMDA_Prijzen.csv](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/data/Kentallen/20250501_NMDA_Prijzen.csv).  
+Bij de selectie van gebouwen voor een WKO-cluster telt koude mee als opbrengst voor het warmtebedrijf, via het vastrecht voor koude (`Oj_VastrechtK`) en een prijs per GJ koude (`Oj_Koude`). Dat kan een bewuste benadering zijn van de waarde van koeling. Drie vragen daarbij:
+- In de nationale kosten telt dezelfde koude als kosten (`A2`), niet als baat.
+- Het vastrecht en de prijs per GJ zijn twee betalingen voor dezelfde dienst. Onder het ACM-*Tarievenbesluit warmteleveranciers 2020* (§7.5) is voor koude alleen een vast jaarbedrag toegestaan.
+- `S3c` en `S3h` krijgen koudeopbrengsten en 20% extra investering in het wijknet (`1.2 * secundairnet/Ki_wd`), terwijl ze volgens Tabel 1 van het informatieblad niet kunnen koelen. Deze opslag van 20% hebben wij in het Achtergrondrapport ASA2026 niet teruggevonden.
 
-   *Gevolg:* bij WKO-varianten valt de aansluitmarge waarschijnlijk te hoog uit. Dat beïnvloedt de omvang en samenstelling van de WKO-clusters, en daarmee de nationale kosten. Hoe groot dat effect is, is uit de gepubliceerde resultaten niet af te leiden. Een vergelijking met de varianten zonder koude (`S3a`, `S3e`, `S3f`) helpt niet, omdat die door hun bron (afstand en capaciteit) op een andere manier worden begrensd. Een run waarin bij WKO de koude uit de selectie wordt gehaald, kan het laten zien.
+*Mogelijke oplossing:* kies één waardering voor koude en gebruik die overal hetzelfde, en zet `KoudeBeschikbaar` op `false` bij `S3c` en `S3h`.
 
-   *Oplossing:* kies één waardering voor koude en gebruik die overal hetzelfde:
-   - in de selectie één keer: óf het vastrecht koude, óf een prijs per GJ, niet beide;
-   - in de nationale kosten als baat (minteken in `K13`), en dan ook bij andere technieken die kunnen koelen, zoals de lucht-waterwarmtepomp. Of, in lijn met het informatieblad *Koudevraag*, nergens: niet in de selectie en niet in de nationale kosten;
-   - zet `KoudeBeschikbaar` op `false` bij `S3c` en `S3h`.
+**B4. Correctie bij de waarde van klimaatneutraal gas**  
+*Locatie:* [Combineer.dms (r. 821–829)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/CombineerRuns/Combineer.dms#L821-L829).  
+In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvariantH16)` wordt het hele verschil in `H16` vermenigvuldigd met het aandeel woningen op aardgas (Achtergrondrapport §6.1.2). Daarmee wordt het isolatiedeel van het verschil (`A1`) wel gecorrigeerd. De andere kostenposten waren al met `R_AardG` gecorrigeerd, en worden zo dubbel gecorrigeerd. Dit raakt alleen de gevoeligheidsanalyses met klimaatneutraal gas.  
+*Mogelijke oplossing:* bij aanpassing van `A1` kan de factor vervallen. Anders de correctie alleen op het isolatiedeel toepassen.
 
-   **B4. Dubbele correctie in de berekening van de waarde van klimaatneutraal gas**  
-   *Locatie:* [Combineer.dms (r. 821–829)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/CombineerRuns/Combineer.dms#L821-L829) en [PlanregioResults.dms (VraagKG, r. 46–53)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L46-L53).  
-   In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvariantH16)` zijn `H16` (op `A1` na) en de noemer `VraagKG` al met `R_AardG` gecorrigeerd. De teller krijgt die factor dus dubbel, waardoor de waarde van klimaatneutraal gas in buurten met een bestaand warmtenet te laag uitvalt, en deze buurten soms onterecht geen klimaatneutraal gas toegeweze krijgen (in ASA2026 alleen gebruikt in de gevoeligheidsanalyses van 0,5 en 1 bcm).
-   *Oplossing:* laat de factor (1d - checks/R_StadV) in Besparing weg.
+**B5. Beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
+*Locatie:* [WKOData.dms (r. 84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
+In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) in plaats van `Kj_wd_adm_ewp` (administratie, 2,5%). Daarnaast bevat `Ki_wd` de warmtepomp al (`Ki_wd_gebouw + Ki_wd_eWP`), waardoor ook 1% leidingonderhoud over de warmtepomp wordt gerekend. Dit lijken kopieerfouten.  
+*Mogelijke oplossing:* gebruik `Kj_wd_adm_ewp` in `Kj_wd_adm`, en reken het leidingonderhoud over `Ki_wd_gebouw`, in alle drie de bestanden.
 
-   **B5. Kopieerfouten in beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
-   *Locatie:* [WKOData.dms (r. 84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
-   In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) in plaats van `Kj_wd_adm_ewp` (administratie, 2,5%). Bovendien bevat `Ki_wd` de warmtepomp al (`Ki_wd_gebouw + Ki_wd_eWP`), waardoor ook 1% leidingonderhoud over de warmtepomp wordt gerekend. De varianten `s3c`, `s3d`, `s3f` en `s3h` zijn daardoor 1 procentpunt per jaar (en mogelijk 2 procentpunt per jaar) van de warmtepompinvestering ($\times$ `Leercurves/OenM`) te duur.
-   *Oplossing:* gebruik Kj_wd_adm_ewp in Kj_wd_adm, en reken het leidingonderhoud over Ki_wd_gebouw in plaats van Ki_wd. Doe dat in alle drie de bestanden.
+**B6. Factor bij label D in gevoeligheidsanalyse `G05`**  
+*Locatie:* [GebouwOptieT.dms (r. 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171).  
+Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B`. Bij doellabel D ligt `GA05_factor_D` voor de hand. Dit raakt alleen een gevoeligheidsanalyse.  
+*Mogelijke oplossing:* gebruik `GA05_factor_D` bij doellabel D (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
 
-   **B6. Verkeerde factor bij label D in de gevoeligheidsanalyse `G05`**  
-   *Locatie:* [GebouwOptieT.dms (r. 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171).  
-   Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B`. Bij doellabel D moet dat `GA05_factor_D` zijn. De warmtevraag voor D-varianten in gevoeligheidsanalyse `G05` is daardoor circa 25–30% te laag (`G05` te gunstig); op de hoofduitkomsten heeft dit geen effect.
-   *Oplossing:* gebruik GA05_factor_D bij doellabel D. 
-   
-   **B7. Eenhedenfout in elektrische pompenergie voor industriële restwarmte**   
-   *Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
-   De code rekent met `0.0000025 [GJ / GJ]`, terwijl in de originele bron, het *Functioneel Ontwerp Vesta MAIS 3.0* wordt uitgegaan van 2,5 kWh pompenergie per GJ warmte (2,5*0,0036 = 0,009 GJ). De rekenwaarde in de code is daarmee een factor 3.600 te laag, waardoor de variabele pompenergiekosten van restwarmte vrijwel op nul uitkomen (maakt restwarmte enkele tienden van een euro per GJ te goedkoop).
-   *Oplossing:* vervang 0.0000025 door 0.009 [GJ / GJ]. 
+**B7. Eenheid van de pompenergie bij industriële restwarmte**  
+*Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
+De code rekent met `0.0000025 [GJ / GJ]`. Het *Functioneel Ontwerp Vesta MAIS 3.0* gaat uit van 2,5 kWh pompenergie per GJ warmte, oftewel 0,009 GJ/GJ.  
+*Mogelijke oplossing:* vervang `0.0000025` door `0.009 [GJ / GJ]` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
 
-   **B8. Kosten voor de meterkast worden wel berekend, maar komen niet door in de resultaten**    
-   *Locatie:* [GebouwOptieT.dms (r. 121–124 en 146–147)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L121-L147), [AllocatieResultatenComponent.dms (r. 116–122)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms#L116-L122) en [PlanregioResults.dms (K09, r. 1117–1131)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1117-L1131).
-   Volgens het concept-rapport (§4.12.3, Tabel 42) en het Achtergrondrapport ASA2026 (Tabel 54, p. 111) maken de kosten voor het aanpassen van de meterkast onderdeel uit van de strategieën. In de code wordt `Ki_Meterkast` (€ 1.200 / € 850 met warmtepomp, € 400 / € 300 zonder) echter alleen opgeteld in `Ki_totaal` en `Ki30_totaal`. Die twee grootheden worden sinds januari 2020 (commit `37c7e3b`) nergens meer uitgelezen. De uiteindelijke resultaten nemen wel `Ki30_LO`, `Ki20_LO`, `Ki15_LO`, `Ki_GV`, `Ki_LTAS` en `Ki_pm` over, maar niet `Ki_Meterkast`. 
-   *Oplossing:* Neem Ki_Meterkast mee in Ki30_LO, of als aparte post in de allocatie en K09, zoals bij Ki_pm.
-   
+**B8. Kosten voor de meterkast**  
+*Locatie:* [GebouwOptieT.dms (r. 121–124 en 146–147)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L121-L147), [AllocatieResultatenComponent.dms (r. 116–122)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms#L116-L122) en [PlanregioResults.dms (K09, r. 1117–1131)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms#L1117-L1131).  
+Volgens het Achtergrondrapport ASA2026 (Tabel 54, p. 111) zijn de kosten voor het aanpassen van de meterkast onderdeel van de strategieën. In de code wordt `Ki_Meterkast` alleen opgeteld in `Ki_totaal` en `Ki30_totaal`. Die worden sinds januari 2020 (commit `37c7e3b`) nergens meer uitgelezen. De resultaten nemen wel `Ki30_LO`, `Ki20_LO`, `Ki15_LO`, `Ki_GV`, `Ki_LTAS` en `Ki_pm` over, maar niet `Ki_Meterkast`. Of de kosten in de gepubliceerde resultaten ontbreken, kan het PBL met een modelrun bevestigen.  
+*Mogelijke oplossing:* neem `Ki_Meterkast` mee in `Ki30_LO`, of als aparte post in de allocatie en `K09`, zoals bij `Ki_pm`.
+
 ## Bronvermelding
 
-Bij hergebruik of verwerking in modelupdates en rapportages graag verwijzen naar:  
-Jeroen Bussmann / Regionale Expertgroep Duurzaam Energiesysteem (REDE) (2026). *Codebeoordeling Vesta MAIS – Actualisatie Startanalyse aardgasvrije buurten 2026 (commit `0f7a3e4`)*. Eerste versie: 24 november 2026.
+Jeroen Bussmann / Regionale Expertgroep Duurzaam Energiesysteem (REDE) (2026). *Codereview Vesta MAIS – Actualisatie Startanalyse aardgasvrije buurten 2026 (commit `0f7a3e4`)*. Eerste versie: 24 november 2026.
 
-## AI Disclosure
-Claude Opus 5.5 is gebruikt voor dit repository:  voor de analyse van de code, impact assessment en de eerste versie van de beschrijving. Wij hebben het onderzoek aangestuurd, de issues geselecteerd die daadwerkelijk impact maakten en de beschrijving geredigeerd.
+## Gebruik van AI
+
+Claude Opus 5.5 is gebruikt voor de analyse van de code en de eerste versie van deze tekst. Wij hebben het onderzoek zelf aangestuurd, de punten geselecteerd en de tekst geredigeerd.
