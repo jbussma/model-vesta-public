@@ -140,4 +140,4 @@ Jeroen Bussmann / Regionale Expertgroep Duurzaam Energiesysteem (REDE) (2026). *
 
 ## Gebruik van AI
 
-Claude Opus 5.5 is gebruikt voor de analyse van de code en de eerste versie van deze tekst. Wij hebben het onderzoek zelf aangestuurd, de punten geselecteerd en de tekst geredigeerd.
+Claude Opus 5.5 en GPT-6.2 Astra zijn gebruikt voor de analyse van de code en de eerste versie van deze tekst. Wij hebben het onderzoek zelf aangestuurd, de punten geselecteerd en de tekst geredigeerd.
