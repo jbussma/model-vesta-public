@@ -5,7 +5,7 @@ Eerste versie: 24 november 2026 · Bijgewerkt: december 2026 · Auteur: Jeroen B
 
 > Status (december 2026)
 > De onderstaande aandachtspunten zijn met het PBL gedeeld. We zijn met elkaar in gesprek. In afwachting daarvan zijn de eerdere, voorlopige schattingen van de effecten op de uitkomsten van deze pagina gehaald, zodat het PBL eerst de gelegenheid krijgt de punten te duiden.
-> Deze pagina beschrijft waar de code volgens ons afwijkt van de beschrijving in de rapportages, of van wat wij zouden verwachten. Het doel is bij te dragen aan een Startanalyse die gemeenten zo goed mogelijk ondersteunt bij hun keuzes.
+> Deze pagina beschrijft waar de code volgens ons afwijkt van de beschrijving in de rapportages, of van wat wij zouden verwachten. Het doel is bij te dragen aan een Startanalyse die gemeenten en andere gebruikers van de Startanalyse zo goed mogelijk ondersteunt bij hun keuzes.
 
 ## Inleiding
 
@@ -61,7 +61,7 @@ Daardoor worden in alle varianten met label B ook de woningen op het bestaande n
 
 **Mogelijke oplossingen.**
 1. Het model aanpassen aan de beschrijving: `K08`, `K19` en `K21` vermenigvuldigen met `R_AardG`, zoals bij `K09` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
-2. De beschrijving aanpassen aan het model, als het een bewuste keuze is. Dan is het voor gemeenten goed te weten dat het verschil tussen S1 en de varianten met label D in deze buurten voor een groot deel uit de isolatie van woningen op het net bestaat.
+2. De beschrijving aanpassen aan het model, als het een bewuste keuze is. Dan is het voor gemeenten en andere gebruikers van de Startanalyse goed te weten dat het verschil tussen S1 en de varianten met label D in deze buurten voor een groot deel uit de isolatie van woningen op het net bestaat.
 
 ### A2. Koude in de WKO-varianten
 
