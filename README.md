@@ -83,7 +83,7 @@ Welke varianten de post krijgen, sluit niet aan op Tabel 1: `S3c` en `S3h` krijg
 
 **Mogelijke oplossingen.**
 1. De term uit `K13` halen, in lijn met het informatieblad, en `KoudeBeschikbaar` alleen gebruiken voor varianten die volgens Tabel 1 kunnen koelen (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
-2. Koude als baat opnemen (minteken), en dan op dezelfde manier bij alle technieken die kunnen koelen, ook bij lucht-water- en bodemwarmtepompen (`S1a`, `S1b`).
+2. Comfortwinst van koude als baat opnemen (minteken), en dan op dezelfde manier bij alle technieken die kunnen koelen, ook bij lucht-water- en bodemwarmtepompen (`S1a`, `S1b`).
 3. In de beschrijving opnemen hoe koude in de WKO-varianten wordt meegeteld.
 
 ---
