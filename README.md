@@ -61,7 +61,7 @@ Daardoor worden in alle varianten met label B ook de woningen op het bestaande n
 
 **Mogelijke oplossingen.**
 1. Het model aanpassen aan de beschrijving: `K08`, `K19` en `K21` vermenigvuldigen met `R_AardG`, zoals bij `K09` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
-2. De beschrijving aanpassen aan het model, als het een bewuste keuze is. Dan is het voor gemeenten en andere gebruikers van de Startanalyse goed te weten dat het verschil tussen S1 en de varianten met label D in deze buurten voor een groot deel uit de isolatie van woningen op het net bestaat.
+2. De beschrijving aanpassen aan het model, als het een bewuste keuze is. Dan is het voor gemeenten en andere gebruikers van de Startanalyse goed te weten dat het verschil tussen S1 en de varianten met label D in deze buurten voor een groot deel bestaat uit de isolatie tot label B van woningen die al op het bestaande net zijn aangesloten.
 
 ### A2. Koude in de WKO-varianten
 
