@@ -115,10 +115,15 @@ In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvarian
 In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) in plaats van `Kj_wd_adm_ewp` (administratie, 2,5%). Daarnaast bevat `Ki_wd` de warmtepomp al (`Ki_wd_gebouw + Ki_wd_eWP`), waardoor ook 1% leidingonderhoud over de warmtepomp wordt gerekend. Dit lijken kopieerfouten.  
 *Mogelijke oplossing:* gebruik `Kj_wd_adm_ewp` in `Kj_wd_adm`, en reken het leidingonderhoud over `Ki_wd_gebouw`, in alle drie de bestanden.
 
-**B6. Factor bij label D in gevoeligheidsanalyse `G05`**  
-*Locatie:* [GebouwOptieT.dms (r. 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171).  
-Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B`. Bij doellabel D ligt `GA05_factor_D` voor de hand. Dit raakt alleen een gevoeligheidsanalyse.  
-*Mogelijke oplossing:* gebruik `GA05_factor_D` bij doellabel D (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
+**B6. Factor in gevoeligheidsanalyse `G05`**  
+*Locatie:* [GebouwOptieT.dms (r. 23–28 en 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171), [ModelObjectKentallenImport.dms (r. 53–54)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/ModelObjectKentallenImport.dms#L53-L54) en [GebouwOptie.csv (r. 31–32)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/installaties/GebouwOptie.csv#L31-L32).  
+In `G05` wordt de warmtevraag voor ruimteverwarming van bestaande woningen vermenigvuldigd met een factor als het doellabel van de gebouwoptie B of D is. Daarbij spelen drie dingen:
+1. Zowel bij doellabel B (r. 167) als bij doellabel D (r. 169) gebruikt de code `GA05_factor_B`. `GA05_factor_D` wordt ingelezen, maar niet gebruikt.
+2. De gebiedsopties `Gebied_zK` en `Gebied_mK` hebben altijd doellabel D, ook in de B-varianten. Omdat een doellabel een minimum is (`min_elem`, r. 23–28), blijft een woning die in R2 naar B is gegaan op label B als zij in R3 aansluit. Zij valt in `G05` toch in de tak voor doellabel D. Dat geldt voor de aangesloten woningen in `S2a`, `S2b` en `S3a`–`S3e`.
+3. Een woning die al op of boven het doellabel zat, krijgt de factor ook, zonder dat zij wordt geïsoleerd.
+
+Alleen `GA05_factor_D` gebruiken bij doellabel D, zoals voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2), lost punt 1 op. Maar daardoor krijgen de aangesloten woningen in de B-varianten (punt 2) de factor voor D, terwijl zij op label B zitten. Dit raakt alleen een gevoeligheidsanalyse.  
+*Mogelijke oplossing:* bepaal de factor op het werkelijke label na de sprong (`SchilLabel_rel`) in plaats van op het doellabel van de optie, en pas hem alleen toe op woningen die ten opzichte van het startjaar zijn geïsoleerd.
 
 **B7. Eenheid van de pompenergie bij industriële restwarmte**  
 *Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
