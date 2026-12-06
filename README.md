@@ -4,8 +4,8 @@ Onderzochte code: [pbl-nl/model-vesta-public](https://github.com/pbl-nl/model-ve
 Eerste versie: 24 november 2026 · Bijgewerkt: december 2026 · Auteur: Jeroen Bussmann – Regionale Expertgroep Duurzaam Energiesysteem (REDE)
 
 > Status (december 2026)
-> Deze punten zijn met het PBL gedeeld. We zijn met elkaar in gesprek. In afwachting daarvan zijn de eerdere, voorlopige schattingen van de effecten op de uitkomsten van deze pagina gehaald, zodat het PBL eerst de gelegenheid krijgt de punten te duiden.
-> Deze pagina beschrijft waar de code afwijkt van de beschrijving in de rapportages, of van wat wij zouden verwachten. Het doel is bij te dragen aan een Startanalyse die gemeenten zo goed mogelijk ondersteunt bij hun keuzes.
+> De onderstaande aandachtspunten zijn met het PBL gedeeld. We zijn met elkaar in gesprek. In afwachting daarvan zijn de eerdere, voorlopige schattingen van de effecten op de uitkomsten van deze pagina gehaald, zodat het PBL eerst de gelegenheid krijgt de punten te duiden.
+> Deze pagina beschrijft waar de code volgens ons afwijkt van de beschrijving in de rapportages, of van wat wij zouden verwachten. Het doel is bij te dragen aan een Startanalyse die gemeenten zo goed mogelijk ondersteunt bij hun keuzes.
 
 ## Inleiding
 
