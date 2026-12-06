@@ -111,9 +111,20 @@ In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvarian
 *Mogelijke oplossing:* bij aanpassing van `A1` kan de factor vervallen. Anders de correctie alleen op het isolatiedeel toepassen.
 
 **B5. Beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
-*Locatie:* [WKOData.dms (r. 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
-In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) als extra term. Hierdoor wordt het onderhoud van de collectieve warmtepomp dubbel meegerekend. De administratiekosten van de warmtepomp (`Kj_wd_adm_ewp`, 2,5%) worden wel berekend (r. 125), maar nergens gebruikt. Dit lijkt een kopieerfout.  
-*Mogelijke oplossing:* vervang `Kj_wd_oh_ewp` in `Kj_wd_adm` door `Kj_wd_adm_ewp`, in alle drie de bestanden.
+*Locatie:* [WKOData.dms (r. 80–84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
+In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) als extra term. Hierdoor wordt het onderhoud van de collectieve warmtepomp dubbel meegerekend. De administratiekosten van de warmtepomp (`Kj_wd_adm_ewp`, 2,5%) worden wel berekend (r. 125), maar nergens gebruikt. Dit lijkt een kopieerfout.
+
+Daarnaast twee kleinere punten. `Ki_wd_eWP` (r. 80) bestaat uit de collectieve warmtepomp en het warmteoverdrachtstation (`Ki_eWP_coll + Ki_WOS`) en maakt deel uit van `Ki_wd` (r. 84). Daardoor:
+1. loopt het onderhoudspercentage voor wijkdistributie (`R_wd_onderhoud`, 1%) ook over de warmtepomp en het warmteoverdrachtstation;
+2. krijgt het warmteoverdrachtstation de percentages van de warmtepomp in plaats van zijn eigen onderhoudspercentage (`R_WOS_onderhoud`, 3%), dat in deze modules niet wordt gebruikt.
+
+| Per jaar, % van de investering | Volgens de kentallen | In de code |
+|---|---|---|
+| Leidingen (wijkdistributie) | 1% | 1% |
+| Collectieve warmtepomp | 3,5% + 2,5% = 6% | 1% + 3,5% + 3,5% = 8% |
+| Warmteoverdrachtstation | 3% | 1% + 3,5% + 3,5% = 8% |
+
+*Mogelijke oplossing:* vervang `Kj_wd_oh_ewp` in `Kj_wd_adm` door `Kj_wd_adm_ewp`, in alle drie de bestanden. Volledig volgens de kentallen: onderhoud 1% over `Ki_wd_gebouw`, 3,5% over de warmtepomp en 3% over het warmteoverdrachtstation; administratie 2,5% over de warmtepomp.
 
 **B6. Factor in gevoeligheidsanalyse `G05`**  
 *Locatie:* [GebouwOptieT.dms (r. 23–28 en 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171), [ModelObjectKentallenImport.dms (r. 53–54)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/ModelObjectKentallenImport.dms#L53-L54) en [GebouwOptie.csv (r. 31–32)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/installaties/GebouwOptie.csv#L31-L32).  
