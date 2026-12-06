@@ -9,7 +9,7 @@ Eerste versie: 24 november 2026 · Bijgewerkt: december 2026 · Auteur: Jeroen B
 
 ## Inleiding
 
-Dit document bevat bevindingen bij het lezen van de code van Vesta MAIS, zoals gebruikt voor de *Actualisatie Startanalyse aardgasvrije buurten 2026* (ASA2026). Er zijn twee hoofdpunten (categorie A) en negen kleinere punten (categorie B). Omdat het tabblad *Issues* op de GitHub-repository van het PBL is uitgeschakeld, zijn de bevindingen hier vastgelegd.
+Dit document bevat bevindingen bij het lezen van de code van Vesta MAIS, zoals gebruikt voor de *Actualisatie Startanalyse aardgasvrije buurten 2026* (ASA2026). Er zijn twee hoofdpunten (categorie A) en tien kleinere punten (categorie B). Omdat het tabblad *Issues* op de GitHub-repository van het PBL is uitgeschakeld, zijn de bevindingen hier vastgelegd.
 
 De Regionale Expertgroep Duurzaam Energiesysteem (REDE) is een groep bewoners in de regio Holland Rijnland die meekijkt met het energiebeleid. Aanleiding was een opvallende uitkomst voor buurten met een bestaand stadswarmtenet in Leiden en Leiderdorp. Daarna is de rest van de code nagelopen.
 
@@ -21,7 +21,7 @@ De Regionale Expertgroep Duurzaam Energiesysteem (REDE) is een groep bewoners in
 2. **Koude in de WKO-varianten (`A2`)**  
    Volgens het informatieblad *Koudevraag in de gebouwde omgeving* (PBL, 2025) vallen de kosten voor koudelevering buiten de vergelijking. In de code wordt in de WKO-varianten in `K13` een post voor koude opgeteld, die in de code "comfortwinst" heet. Dat gebeurt ook bij `S3c` en `S3h`, die volgens het informatieblad niet kunnen koelen.
 
-Daarnaast zijn er kleinere punten (`B1`–`B9`): een onbeschreven opslag op elektriciteit (`B2`), koude in de selectie voor WKO-netten (`B3`), de correctie bij klimaatneutraal gas (`B4`), beheer en onderhoud van collectieve warmtepompen (`B5`), een factor in gevoeligheidsanalyse `G05` (`B6`), de pompenergie van industriële restwarmte (`B7`), de kosten voor de meterkast (`B8`) en de NMDA-tarieven, waarvan de inflatiecorrectie wel is ingelezen maar niet gebruikt (`B9`).
+Daarnaast zijn er kleinere punten (`B1`–`B10`): een onbeschreven opslag op elektriciteit (`B2`), koude in de selectie voor WKO-netten (`B3`), de correctie bij klimaatneutraal gas (`B4`), beheer en onderhoud van collectieve warmtepompen (`B5`), een factor in gevoeligheidsanalyse `G05` (`B6`), de pompenergie van industriële restwarmte (`B7`), de kosten voor de meterkast (`B8`), de NMDA-tarieven, waarvan de inflatiecorrectie wel is ingelezen maar niet gebruikt (`B9`), en de percentages voor de bron bij de clustering van WKO-netten (`B10`). 
 
 De punten werken niet allemaal dezelfde kant op. Sommige maken warmtepompen relatief duurder, andere warmtenetten. Wat het gezamenlijke effect op de uitkomsten is, kan het PBL het best met een modelrun vaststellen.
 
@@ -111,20 +111,24 @@ In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvarian
 *Mogelijke oplossing:* bij aanpassing van `A1` kan de factor vervallen. Anders de correctie alleen op het isolatiedeel toepassen.
 
 **B5. Beheer en onderhoud van de collectieve warmtepomp (`S3`)**  
-*Locatie:* [WKOData.dms (r. 80–84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154).  
-In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) als extra term. Hierdoor wordt het onderhoud van de collectieve warmtepomp dubbel meegerekend. De administratiekosten van de warmtepomp (`Kj_wd_adm_ewp`, 2,5%) worden wel berekend (r. 125), maar nergens gebruikt. Het lijkt erop dat in plaats van `Kj_wd_oh_ewp`, `Kj_wd_adm_ewp`was bedoeld). Hierdoor wordt 1% te hoge administratiekosten over de warmtepomp berekend.
+*Locatie:* [WKOData.dms (r. 80–84, 118–129)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L118-L129); gelijk in [LtData.dms (r. 72–76, 100–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/LtData.dms#L100-L107) en [TEOData.dms (r. 108–112, 145–154)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEOData.dms#L145-L154). Ter vergelijking `S2`: [RestWarmteIteratie.dms (r. 56–61)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/RestWarmteIteratie.dms#L56-L61) en [KostenBatenSchema.dms (r. 106–107)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/KostenBatenSchema.dms#L106-L107).  
+In `Kj_wd_adm` staat `Kj_wd_oh_ewp` (onderhoud, 3,5%) als extra term. Hierdoor wordt het onderhoud van de collectieve warmtepomp dubbel meegerekend. De administratiekosten van de warmtepomp (`Kj_wd_adm_ewp`, 2,5%) worden wel berekend (r. 125), maar nergens gebruikt. Dit lijkt een kopieerfout.
 
-Daarnaast twee kleinere punten. `Ki_wd_eWP` (r. 80) bestaat uit de collectieve warmtepomp en het warmteoverdrachtstation (`Ki_eWP_coll + Ki_WOS`) en maakt deel uit van `Ki_wd` (r. 84). Daardoor:
-1. loopt het onderhoudspercentage voor wijkdistributie (`R_wd_onderhoud`, 1%) ook over de warmtepomp en het warmteoverdrachtstation;
-2. krijgt het warmteoverdrachtstation de percentages van de warmtepomp in plaats van zijn eigen onderhoudspercentage (`R_WOS_onderhoud`, 3%), dat in deze modules niet wordt gebruikt.
+Daarnaast bestaat `Ki_wd_eWP` (r. 80) uit de collectieve warmtepomp en het warmteoverdrachtstation (`Ki_eWP_coll + Ki_WOS`) en maakt het deel uit van `Ki_wd` (r. 84). Daardoor loopt het onderhoudspercentage voor wijkdistributie (`R_wd_onderhoud`, 1%) ook over beide, en krijgt het warmteoverdrachtstation de percentages van de warmtepomp in plaats van zijn eigen onderhoudspercentage (`R_WOS_onderhoud`, 3%).
 
-| Per jaar, % van de investering | Volgens de kentallen | In de code |
+Bij `S2` worden de percentages per onderdeel toegepast: onderhoud en administratie over de opwekking (`R_ow_onderhoud` 5%, `R_ow_admin` 2,5%), 3% onderhoud over de warmteoverdrachtstations en 1% onderhoud zonder administratie over de leidingen. In `S3` vervult de collectieve warmtepomp de rol van de opwekking.
+
+| Per jaar, % van de investering | Kentallen (`S2`-methode) | Code (`S3`) |
 |---|---|---|
 | Leidingen (wijkdistributie) | 1% | 1% |
-| Collectieve warmtepomp | 3,5% + 2,5% = 6% | 1% + 3,5% + 3,5% = 8% |
+| Collectieve warmtepomp / opwekking | 3,5% + 2,5% = 6% | 1% + 3,5% + 3,5% = 8% |
 | Warmteoverdrachtstation | 3% | 1% + 3,5% + 3,5% = 8% |
 
-*Mogelijke oplossing:* vervang `Kj_wd_oh_ewp` in `Kj_wd_adm` door `Kj_wd_adm_ewp`, in alle drie de bestanden. Volledig volgens de kentallen: onderhoud 1% over `Ki_wd_gebouw`, 3,5% over de warmtepomp en 3% over het warmteoverdrachtstation; administratie 2,5% over de warmtepomp.
+*Mogelijke oplossing:* splits `Ki_wd_eWP` in de warmtepomp (`P_sec_hulp * Ki_eWP_coll`) en het warmteoverdrachtstation (`P_sec_hulp * Ki_WOS`) en reken, net als bij `S2`, per onderdeel:
+* `Kj_wd_oh` = `R_wd_onderhoud` × `Ki_wd_gebouw` + `R_wpColl_onderhoud` × warmtepomp + `R_WOS_onderhoud` × warmteoverdrachtstation;
+* `Kj_wd_adm` = `R_wd_admin` × `Ki_wd_gebouw` + `R_wpColl_admin` × warmtepomp.
+
+Dit in alle drie de bestanden.
 
 **B6. Factor in gevoeligheidsanalyse `G05`**  
 *Locatie:* [GebouwOptieT.dms (r. 23–28 en 165–171)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms#L165-L171), [ModelObjectKentallenImport.dms (r. 53–54)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/ModelObjectKentallenImport.dms#L53-L54) en [GebouwOptie.csv (r. 31–32)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/installaties/GebouwOptie.csv#L31-L32).  
@@ -160,6 +164,11 @@ In 2025 zijn de NMDA-tarieven omgerekend naar euro2023 (commits `dedc14d`, 20 ja
 
 De opbrengsten per aansluiting komen daardoor in de selectie zo'n € 150–160 per jaar lager uit: € 50–95 aan vastrecht en meettarief, plus een aansluitbijdrage die € 863 lager is. Bij de `S3`-varianten weegt dat het zwaarst, omdat daar per gebouw wordt getoetst (`Contributiemarge`). Bij restwarmte (`S2a`, `S2d`) telt het mee in de rangorde van buurten, maar is het klein naast de extra ruimte voor onrendabele toppen (`OnrendabelMT`). Bij geothermie wordt de optie opgelegd (`AlwaysGEO`) en speelt het geen rol. De nationale kosten worden niet direct geraakt, omdat aansluitbijdrage en vastrecht overdrachten zijn. Dit punt werkt de andere kant op dan de koudeopbrengsten in `B3`. Hetzelfde patroon geldt voor `H2_Prijzen`, maar die spelen in de ASA2026 geen rol.  
 *Mogelijke oplossing:* vervang de vaste waarden in `Basis.dms` door de waarden in euro2023, of zet `NMDA_Prijzen` net als de andere kentallen om met `for_each_nedvn` en laat de verwijzingen daarop aansluiten.
+
+**B10. Onderhouds- en administratiepercentages van de bron bij de clustering (`S3`)**  
+*Locatie:* [WKOIter.dms (r. 68–70, 77–79, 155–157, 166–168, 186–188)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOIter.dms#L68-L79); ter vergelijking [WKO.dms (r. 139–140)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKO.dms#L139-L140) en [TEO.dms (r. 133–136)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/TEO.dms#L133-L136).  
+Bij het vormen en samenvoegen van clusters krijgen de WKO-bron (`Ki_ow_WKO`) en, bij TEO, de bronleiding (`Ki_ow_bronleiding`) de percentages voor de opwekking van MT-netten: `R_ow_onderhoud` (5%) en `R_ow_admin` (2,5%). In `WKO.dms` en `TEO.dms`, en daarmee in de nationale kosten, gelden de eigen percentages: `R_WKO_onderhoud` 2% en `R_WKO_admin` 0% voor de WKO-bron, `R_TEO_onderhoud` 4,5% en `R_TEO_admin` 0% voor TEO. De clustering rekent de bron daardoor met 7,5% per jaar in plaats van 2% of 4,5%.  
+*Mogelijke oplossing:* gebruik in `WKOIter.dms` dezelfde percentages als in `WKO.dms` en `TEO.dms`.
 
 ## Bronvermelding
 
