@@ -141,7 +141,7 @@ Alleen `GA05_factor_D` gebruiken bij doellabel D, zoals voorgesteld in [PR #2](h
 
 **B7. Eenheid van de pompenergie bij industriële restwarmte**  
 *Locatie:* [WarmteBronnen.dms (container Industrie, r. 195–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/Kengetallen/WarmteBronnen.dms#L195-L200).  
-De code rekent met `0.0000025 [GJ / GJ]`, ofwel 2,5 kJ pompenergie per GJ warmte. Het *Functioneel Ontwerp Vesta MAIS 3.0* gaat uit van 2,5 **kWh** pompenergie per GJ warmte, oftewel 0,009 GJ/GJ.  
+De code rekent met `0.0000025 [GJ / GJ]`, ofwel 2,5 **kJ** pompenergie per GJ warmte. Het *Functioneel Ontwerp Vesta MAIS 3.0* gaat uit van 2,5 **kWh** pompenergie per GJ warmte, oftewel 0,009 GJ/GJ.  
 *Mogelijke oplossing:* vervang `0.0000025` door `0.009 [GJ / GJ]` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
 
 **B8. Kosten voor de meterkast**  
