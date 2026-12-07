@@ -105,7 +105,7 @@ Bij de selectie van gebouwen voor een WKO-cluster telt koude mee als opbrengst, 
 *Mogelijke oplossing:* maak `KoudeBeschikbaar` afhankelijk van de variant, zodat alleen de varianten die volgens Tabel 1 kunnen koelen koude krijgen, en pas `HeeftKoude` in `Classifications.dms` daarop aan.
 
 **B4. Correctie bij de waarde van klimaatneutraal gas**  
-*Locatie:* [Combineer.dms (r. 821–829)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/CombineerRuns/Combineer.dms#L821-L829).  
+*Locatie:* [Combineer.dms (r. 821–829)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/CombineerRuns/Combineer.dms#L821-L829).  
 In `Besparing := (1d - checks/R_StadV) * (BesteGasloosVariantH16 - BesteKGvariantH16)` wordt het hele verschil in `H16` vermenigvuldigd met het aandeel woningen op aardgas (Achtergrondrapport §6.1.2). Daarmee wordt het isolatiedeel van het verschil (`A1`) wel gecorrigeerd. De andere kostenposten waren al met `R_AardG` gecorrigeerd, en worden zo dubbel gecorrigeerd. Dit raakt alleen de gevoeligheidsanalyses met klimaatneutraal gas.  
 *Mogelijke oplossing:* bij aanpassing van `A1` kan de factor vervallen. Anders de correctie alleen op het isolatiedeel toepassen.
 
@@ -140,7 +140,7 @@ Alleen `GA05_factor_D` gebruiken bij doellabel D, zoals voorgesteld in [PR #2](h
 *Mogelijke oplossing:* bepaal de factor op het werkelijke label na de sprong (`SchilLabel_rel`) in plaats van op het doellabel van de optie, en pas hem alleen toe op woningen die ten opzichte van het startjaar zijn geïsoleerd.
 
 **B7. Eenheid van de pompenergie bij industriële restwarmte**  
-*Locatie:* [WarmteBronnen.dms (container Industrie, r. 192–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/Kengetallen/WarmteBronnen.dms#L192-L200).  
+*Locatie:* [WarmteBronnen.dms (container Industrie, r. 195–200)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/Kengetallen/WarmteBronnen.dms#L195-L200).  
 De code rekent met `0.0000025 [GJ / GJ]`. Het *Functioneel Ontwerp Vesta MAIS 3.0* gaat uit van 2,5 kWh pompenergie per GJ warmte, oftewel 0,009 GJ/GJ.  
 *Mogelijke oplossing:* vervang `0.0000025` door `0.009 [GJ / GJ]` (voorgesteld in [PR #2](https://github.com/pbl-nl/model-vesta-public/pull/2)).
 
