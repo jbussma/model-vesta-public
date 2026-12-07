@@ -95,7 +95,7 @@ De terugvaloptie zoekt achtereenvolgens op buurt+woningtype, buurt, wijk en geme
 *Mogelijke oplossing:* gebruik als terugval een gewogen gemiddelde over de woningtypen in de buurt, of neem in het invoerbestand ook regels per buurt, wijk en gemeente op.
 
 **B2. Vervallen.**
-De opslag op elektriciteit voor warmtepompen (Kj_OpslagWP) is beschreven in de PBL-notitie Kosten van klimaatneutrale elektriciteit in 2030 (2020, publicatie 4252). Wellicht kan een verwijzing worden opgenomen in het achtergrondrapport.
+De opslag op elektriciteit voor warmtepompen (Kj_OpslagWP) is beschreven in de PBL-notitie Kosten van klimaatneutrale elektriciteit in 2030 (2020, publicatie 4252).
 
 **B3. Koude in de selectie voor WKO-clusters**  
 *Locatie:* [WKO.dms (r. 30)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKO.dms#L30), [WKOData.dms (r. 133–150)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOData.dms#L133-L150), [WKOIter.dms (r. 82, 170)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/model/stam/CalculationSchemes/AanbodOpties/WKOIter.dms#L82) en de tarieven in [Basis.dms (r. 414–431)](https://github.com/pbl-nl/model-vesta-public/blob/0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d/Runs/DefaultSettings/Basis.dms#L414-L431) (zie `B9`).  
