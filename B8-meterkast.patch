@@ -1,0 +1,229 @@
+B8 – Kosten voor de meterkast
+
+Basis: commit 0f7a3e4462dbb9ec33d04ffe73a76572ef9c555d (branch ActualisatieStartanalyse2026).
+Toepassen: git apply B8-meterkast.patch
+
+Beschrijving (Achtergrondrapport ASA2026, §5.12.3, Tabel 54; levensduur 30 jaar, Tabel 5):
+kosten voor het verzwaren van de meterkast per aansluiting, 1.200 / 850 euro (laagbouw /
+hoogbouw) bij een warmtepomp en 400 / 300 euro bij andere installaties.
+
+Code nu: Ki_Meterkast (GebouwOptieT.dms) wordt berekend, maar alleen opgeteld in Ki_totaal en
+Ki30_totaal, die niet worden uitgelezen. De bedragen staan vast in de code en gelden per
+gebouwobject, niet per aansluiting.
+
+Wijzigingen:
+1. BCkentallen.dms: parameters Ki_Meterkast_* uit 20250120_BC_Kentallen.csv, alleen voor
+   bestaande woningen.
+2. GebouwOptieT.dms: Ki_Meterkast uit de kentallen, maal nrAansluitingen; het hoge bedrag ook
+   bij de gebiedsopties in de varianten met een bronnet van 15 graden en een inpandige
+   warmtepomp (s3b, s3g: WKO15_15; s3e: TEO_15_15); Kji/Kmi_Meterkast (30 jaar) en opname in
+   kosten_j en kosten_m, zoals Ki_LTAS.
+3. AllocatieResultatenComponent.dms, Rapportage.dms, Maatschappelijk.dms: de post loopt mee
+   naar Ki_TotaalMeterkast en Kmi_Meterkast(_w/_u), zoals Ki_LTAS.
+4. PlanregioResults.dms: Kmi_Meterkast in K09, en _w/_u in K20/K22 (ook in Recap).
+5. DataPakketExportsBebouwingsComponent.dms: Ki_Meterkast in K09 per object.
+
+Keuzes die het PBL moet bevestigen:
+- Alleen bestaande woningen: Tabel 54 noemt alleen woningen (laagbouw/hoogbouw). Voor
+  nieuwbouw en utiliteit is de post 0; de oorspronkelijke code rekende ook utiliteit mee.
+- Inpandige warmtepomp: alleen de bronnetten op 15 graden (s3b, s3g: WKO15_15; s3e:
+  TEO_15_15) krijgen bij aansluiting het hoge bedrag. Varianten met een collectieve
+  warmtepomp (o.a. WKO15_50, WKO15_70, LT-netten) hebben in het gebouw hooguit een booster
+  of elektrisch element voor tapwater en krijgen het lage bedrag.
+- Opname in kosten_m/kosten_j, zodat de meterkast meeweegt in de keuze tussen gebouwopties.
+- Niet doorgerekend: de wijziging is alleen op de code gemaakt, zonder modelrun.
+
+diff --git a/model/Kengetallen/BCkentallen.dms b/model/Kengetallen/BCkentallen.dms
+index 771293e..b03fccc 100644
+--- a/model/Kengetallen/BCkentallen.dms
++++ b/model/Kengetallen/BCkentallen.dms
+@@ -110,6 +110,13 @@ container BCkentallen :=
+ 			parameter<Eur_asl> Ki_pm_S2 := SharedInvoer/G06_aan ? Ki_pm_S2_min : SharedInvoer/G07_aan ? Ki_pm_S2_max : Schuiven/KostenMin * Ki_pm_S2_min  + Schuiven/KostenMax * Ki_pm_S2_max;
+ 			parameter<Eur_asl> Ki_pm_S3 := SharedInvoer/G06_aan ? Ki_pm_S3_min : SharedInvoer/G07_aan ? Ki_pm_S3_max : Schuiven/KostenMin * Ki_pm_S3_min  + Schuiven/KostenMax * Ki_pm_S3_max;
+ 			parameter<Eur_asl> Ki_pm_S4 := SharedInvoer/G06_aan ? Ki_pm_S4_min : SharedInvoer/G07_aan ? Ki_pm_S4_max : Schuiven/KostenMin * Ki_pm_S4_min  + Schuiven/KostenMax * Ki_pm_S4_max;
++
++			// Kosten verzwaren meterkast (Achtergrondrapport ASA2026 par. 5.12.3, Tabel 54): alleen bestaande woningen, per aansluiting
++			parameter<bool>    HeeftMeterkastKosten := BCname == 'bestaandewoning';
++			parameter<Eur_asl> Ki_Meterkast_l_WP    := HeeftMeterkastKosten ? Ki_Meterkast_wl_S1 : 0[Eur_asl];
++			parameter<Eur_asl> Ki_Meterkast_h_WP    := HeeftMeterkastKosten ? Ki_Meterkast_wh_S1 : 0[Eur_asl];
++			parameter<Eur_asl> Ki_Meterkast_l_Sx    := HeeftMeterkastKosten ? Ki_Meterkast_wl_Sx : 0[Eur_asl];
++			parameter<Eur_asl> Ki_Meterkast_h_Sx    := HeeftMeterkastKosten ? Ki_Meterkast_wh_Sx : 0[Eur_asl];
+ 		}
+ 	}
+ 
+diff --git a/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms b/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms
+index ba9f72c..b1e25ee 100644
+--- a/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms
++++ b/model/stam/CalculationSchemes/AllocatieResultatenComponent.dms
+@@ -120,6 +120,7 @@ template AllocatieResultatenComponent
+ 			attribute<Eur> Ki_GV   (BO) := ='merge(GebouwOptie_rel, Eur, ' + AsItemList('GebouwOpties/' + BcGebouwOptie/name + '/Ki_GV')+')';
+ 			attribute<Eur> Ki_LTAS (BO) := ='merge(GebouwOptie_rel, Eur, ' + AsItemList('GebouwOpties/' + BcGebouwOptie/name + '/Ki_LTAS')+')';
+ 			attribute<Eur> Ki_pm   (BO) := ='merge(GebouwOptie_rel, Eur, ' + AsItemList('GebouwOpties/' + BcGebouwOptie/name + '/Ki_pm')+')';
++			attribute<Eur> Ki_Meterkast (BO) := ='merge(GebouwOptie_rel, Eur, ' + AsItemList('GebouwOpties/' + BcGebouwOptie/name + '/Ki_Meterkast')+')';
+ 
+ 			//Subsidies
+ 			attribute<Eur> Oi_s_LO_30 (BO) := ='merge(GebouwOptie_rel, Eur, ' + AsItemList('GebouwOpties/' + BcGebouwOptie/name + '/Oi30_s_LO')+')';
+diff --git a/model/stam/CalculationSchemes/LeidraadResultaten/DataPakketExportsBebouwingsComponent.dms b/model/stam/CalculationSchemes/LeidraadResultaten/DataPakketExportsBebouwingsComponent.dms
+index c3d1d98..2d693ee 100644
+--- a/model/stam/CalculationSchemes/LeidraadResultaten/DataPakketExportsBebouwingsComponent.dms
++++ b/model/stam/CalculationSchemes/LeidraadResultaten/DataPakketExportsBebouwingsComponent.dms
+@@ -111,6 +111,7 @@ container DataPakketExport: isHidden = "True"
+ 						+ union_data(., Allocatie/BestaandeWoning/BO/eenmalig/Ki20_LO, Allocatie/BestaandeUtil/BO/eenmalig/Ki20_LO) * NCW/mr20/AnnualisationFactor
+ 						+ union_data(., Allocatie/BestaandeWoning/BO/eenmalig/Ki15_LO, Allocatie/BestaandeUtil/BO/eenmalig/Ki15_LO) * NCW/mr15/AnnualisationFactor
+ 						+ union_data(., Allocatie/BestaandeWoning/BO/eenmalig/Ki_LTAS, Allocatie/BestaandeUtil/BO/eenmalig/Ki_LTAS) * NCW/mr30/AnnualisationFactor
++						+ union_data(., Allocatie/BestaandeWoning/BO/eenmalig/Ki_Meterkast, Allocatie/BestaandeUtil/BO/eenmalig/Ki_Meterkast) * NCW/mr30/AnnualisationFactor
+ 					)
+ 					-
+ 					(
+@@ -118,6 +119,7 @@ container DataPakketExport: isHidden = "True"
+ 						+ union_data(., /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeWoning/BO/eenmalig/Ki20_LO, /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeUtil/BO/eenmalig/Ki20_LO) * NCW/mr20/AnnualisationFactor
+ 						+ union_data(., /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeWoning/BO/eenmalig/Ki15_LO, /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeUtil/BO/eenmalig/Ki15_LO) * NCW/mr15/AnnualisationFactor
+ 						+ union_data(., /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeWoning/BO/eenmalig/Ki_LTAS, /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeUtil/BO/eenmalig/Ki_LTAS) * NCW/mr30/AnnualisationFactor
++						+ union_data(., /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeWoning/BO/eenmalig/Ki_Meterkast, /TussenResultaten/R1_2030/AllocatieResultaten/BestaandeUtil/BO/eenmalig/Ki_Meterkast) * NCW/mr30/AnnualisationFactor
+ 					)
+ 					,0[Eur_yr]);
+ 
+diff --git a/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms b/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms
+index e26ed8a..40ef231 100644
+--- a/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms
++++ b/model/stam/CalculationSchemes/LeidraadResultaten/PlanregioResults.dms
+@@ -987,6 +987,7 @@ container PlanregioResults
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_20_W
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_15_W
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_LTAS_w
++							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_Meterkast_w
+ 							- Origkosten/table/K20_Gebouw_installatie_w
+ 							+ ExtraFactoren/Kmi_ElektrischKoken
+ 							,0[Eur_yr])
+@@ -1001,6 +1002,7 @@ container PlanregioResults
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_20_u
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_15_u
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_LTAS_u
++							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_Meterkast_u
+ 							- Origkosten/table/K22_Gebouw_installatie_u
+ 							,0[Eur_yr])
+ 				  )[Eur_yr];
+@@ -1124,6 +1126,7 @@ container PlanregioResults
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_20
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_15
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_LTAS
++							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_Meterkast
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_pm
+ 							+ R_AardG * StateNaAllocatie/totaal/jaarlijks/id/Kmi_id_LO
+ 							- Origkosten/table/K09_Gebouw_installatie
+@@ -1255,6 +1258,7 @@ container PlanregioResults
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_20_W
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_15_W
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_LTAS_w
++							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_Meterkast_w
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_pm_w
+ 							- Origkosten/table/K20_Gebouw_installatie_w
+ 							+ ExtraFactoren/Kmi_ElektrischKoken
+@@ -1281,6 +1285,7 @@ container PlanregioResults
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_20_u
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_15_u
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_LTAS_u
++							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_Meterkast_u
+ 							+ R_AardG * Maatschappelijk/LokaleEnergieProductie/Kmi_pm_u
+ 							- Origkosten/table/K22_Gebouw_installatie_u
+ 							,0[Eur_yr])
+diff --git a/model/stam/CalculationSchemes/Rapportage.dms b/model/stam/CalculationSchemes/Rapportage.dms
+index 3bb65cb..aa3cb3d 100644
+--- a/model/stam/CalculationSchemes/Rapportage.dms
++++ b/model/stam/CalculationSchemes/Rapportage.dms
+@@ -101,6 +101,7 @@ container Rapportage
+ 			attribute<Eur>    Ki_Totaal15    (PlanRegio) := sum(BO/eenmalig/Ki15_LO, BO/Planregio_rel);
+ 			attribute<Eur>    Ki_TotaalLTAS  (PlanRegio) := sum(BO/eenmalig/Ki_LTAS, BO/Planregio_rel);
+ 			attribute<Eur>    Ki_Totaalpm    (PlanRegio) := sum(BO/eenmalig/Ki_pm  , BO/Planregio_rel);
++			attribute<Eur>    Ki_TotaalMeterkast (PlanRegio) := sum(BO/eenmalig/Ki_Meterkast, BO/Planregio_rel);
+ 			attribute<Eur_yr> Kw_Totaal_excl (PlanRegio) := Ki_Totaal30 * Ncw30/AnnualisationFactor + Ki_Totaal20 * Ncw20/AnnualisationFactor + Ki_Totaal15 * Ncw15/AnnualisationFactor;
+ 
+ 			attribute<Eur_yr> Kj_Onderh_excl (PlanRegio) := sum(BO/jaarlijks/Kj_OH_LO , BO/Planregio_rel);
+diff --git a/model/stam/CalculationSchemes/Resultaten/Maatschappelijk.dms b/model/stam/CalculationSchemes/Resultaten/Maatschappelijk.dms
+index f932411..8f7f703 100644
+--- a/model/stam/CalculationSchemes/Resultaten/Maatschappelijk.dms
++++ b/model/stam/CalculationSchemes/Resultaten/Maatschappelijk.dms
+@@ -80,6 +80,7 @@ container Maatschappelijk: Source = "FO v7a C6", isHidden = "true"
+ 		attribute<Eur>    Ki_Totaal15  (PlanRegio) := ='add('+AsItemList('Eindgebruiker/'+Classifications/BebouwingsComponent/name+'/LokaleEnergieProductie/Ki_Totaal15')+')';
+ 		attribute<Eur>    Ki_TotaalLTAS(PlanRegio) := ='add('+AsItemList('Eindgebruiker/'+Classifications/BebouwingsComponent/name+'/LokaleEnergieProductie/Ki_TotaalLTAS')+')';
+ 		attribute<Eur>    Ki_Totaalpm  (PlanRegio) := ='add('+AsItemList('Eindgebruiker/'+Classifications/BebouwingsComponent/name+'/LokaleEnergieProductie/Ki_Totaalpm  ')+')';
++		attribute<Eur>    Ki_TotaalMeterkast(PlanRegio) := ='add('+AsItemList('Eindgebruiker/'+Classifications/BebouwingsComponent/name+'/LokaleEnergieProductie/Ki_TotaalMeterkast')+')';
+ 
+ 		attribute<Eur>    Ki_Totaal    (PlanRegio) := Ki_Totaal30 + Ki_Totaal20 + Ki_Totaal15;
+ 		attribute<Eur_yr> Kj_Onderhoud (PlanRegio) := ='add('+AsItemList('Eindgebruiker/'+Classifications/BebouwingsComponent/name+'/LokaleEnergieProductie/Kj_Onderh_excl')+')';
+@@ -92,6 +93,7 @@ container Maatschappelijk: Source = "FO v7a C6", isHidden = "true"
+ 		attribute<Eur_yr> Kmi_15       (PlanRegio) := Ki_Totaal15 * NCW/mr15/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_LTAS     (PlanRegio) := Ki_TotaalLTAS * NCW/mr30/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_pm       (PlanRegio) := Ki_Totaalpm * NCW/mr15/AnnualisationFactor;
++		attribute<Eur_yr> Kmi_Meterkast(PlanRegio) := Ki_TotaalMeterkast * NCW/mr30/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_Totaal   (PlanRegio) := Ki_Totaal30 * NCW/mr30/AnnualisationFactor + Ki_Totaal20 * NCW/mr20/AnnualisationFactor + Ki_Totaal15 * NCW/mr15/AnnualisationFactor+ Kj_Onderhoud + Kj_Admin;
+ 
+ 		attribute<Eur_yr> Kmi_30_W       (PlanRegio) := Eindgebruiker/BestaandeWoning/LokaleEnergieProductie/Ki_Totaal30 * NCW/mr30/AnnualisationFactor;
+@@ -99,12 +101,14 @@ container Maatschappelijk: Source = "FO v7a C6", isHidden = "true"
+ 		attribute<Eur_yr> Kmi_15_w       (PlanRegio) := Eindgebruiker/BestaandeWoning/LokaleEnergieProductie/Ki_Totaal15 * NCW/mr15/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_LTAS_w     (PlanRegio) := Eindgebruiker/BestaandeWoning/LokaleEnergieProductie/Ki_TotaalLTAS * NCW/mr30/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_pm_w       (PlanRegio) := Eindgebruiker/BestaandeWoning/LokaleEnergieProductie/Ki_Totaalpm * NCW/mr15/AnnualisationFactor;
++		attribute<Eur_yr> Kmi_Meterkast_w(PlanRegio) := Eindgebruiker/BestaandeWoning/LokaleEnergieProductie/Ki_TotaalMeterkast * NCW/mr30/AnnualisationFactor;
+ 
+ 		attribute<Eur_yr> Kmi_30_u       (PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_Totaal30 * NCW/mr30/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_20_u       (PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_Totaal20 * NCW/mr20/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_15_u       (PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_Totaal15 * NCW/mr15/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_LTAS_u     (PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_TotaalLTAS * NCW/mr30/AnnualisationFactor;
+ 		attribute<Eur_yr> Kmi_pm_u       (PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_Totaalpm * NCW/mr15/AnnualisationFactor;
++		attribute<Eur_yr> Kmi_Meterkast_u(PlanRegio) := Eindgebruiker/BestaandeUtil/LokaleEnergieProductie/Ki_TotaalMeterkast * NCW/mr30/AnnualisationFactor;
+ 	}
+ 	container net
+ 	{
+diff --git a/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms b/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms
+index a2ca1d3..d682e48 100644
+--- a/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms
++++ b/model/stam/CalculationSchemes/TussenResultaten/GebouwOptieT.dms
+@@ -118,10 +118,17 @@ template GebouwOptieT
+ 				: BebouwingsObject/BCkentallen/Ki_LTAS_l_asl) * BebouwingsObject/nrAansluitingen + BebouwingsObject/BCkentallen/Ki_LTAS_opp * BebouwingsObject/Oppervlakte
+ 			: const(0[Eur], BebouwingsObject);
+ 			
++	// S3-varianten met een bronnet van 15 graden (WKO15_15: s3b, s3g; TEO_15_15: s3e) hebben een inpandige warmtepomp,
++	// terwijl de gebouwoptie (Gebied_mk / Gebied_zk) geen WP in de naam heeft.
++	parameter<bool> HeeftInpandigeWP := strcount(lowercase(Variantcode), 's3b') > 0 || strcount(lowercase(Variantcode), 's3e') > 0 || strcount(lowercase(Variantcode), 's3g') > 0;
++	parameter<bool> MeterkastWP := Classifications/GebouwOptie/heeftWarmtepomp[GebouwOptie_rel]
++		|| (HeeftInpandigeWP && (GebouwOptie_rel == Classifications/GebouwOptie/V/Gebied_mk || GebouwOptie_rel == Classifications/GebouwOptie/V/Gebied_zk));
++
+ 	attribute<Eur> Ki_Meterkast (BebouwingsObject) := 
+-		Classifications/GebouwOptie/heeftWarmtepomp[GebouwOptie_rel]  
+-			? BebouwingsObject/IsHoogbouw ? 850[eur] : 1200[eur]
+-			: BebouwingsObject/IsHoogbouw ? 300[eur] :  400[eur];
++		(MeterkastWP
++			? (BebouwingsObject/IsHoogbouw ? BebouwingsObject/BCkentallen/Ki_Meterkast_h_WP : BebouwingsObject/BCkentallen/Ki_Meterkast_l_WP)
++			: (BebouwingsObject/IsHoogbouw ? BebouwingsObject/BCkentallen/Ki_Meterkast_h_Sx : BebouwingsObject/BCkentallen/Ki_Meterkast_l_Sx)
++		) * BebouwingsObject/nrAansluitingen;
+ 		
+ 	parameter<string> KX_expr :=
+ 		'add('
+@@ -315,9 +322,11 @@ template GebouwOptieT
+ 	attribute<Eur_yr> Kji15_LO (BebouwingsObject) := Ki15_LO * BC/NcwRefs/_15/AnnualisationFactor;
+ 	attribute<Eur_yr> Kji_LO   (BebouwingsObject) := Kji30_LO + Kji20_LO + Kji15_LO;
+ 	attribute<Eur_yr> Kji_pm   (BebouwingsObject) := Ki_pm   * BC/NcwRefs/_15/AnnualisationFactor;
++	attribute<Eur_yr> Kji_Meterkast (BebouwingsObject) := Ki_Meterkast * BC/NcwRefs/_30/AnnualisationFactor;
+ 
+ 	attribute<Eur_yr> Kmi_GV   (BebouwingsObject) := Ki_GV   * NCW/mr30/AnnualisationFactor;
+ 	attribute<Eur_yr> Kmi_LTAS (BebouwingsObject) := Ki_LTAS * NCW/mr30/AnnualisationFactor;
++	attribute<Eur_yr> Kmi_Meterkast (BebouwingsObject) := Ki_Meterkast * NCW/mr30/AnnualisationFactor;
+ 	attribute<Eur_yr> Kmi30_LO (BebouwingsObject) := Ki30_LO * NCW/mr30/AnnualisationFactor;
+ 	attribute<Eur_yr> Kmi20_LO (BebouwingsObject) := Ki20_LO * NCW/mr20/AnnualisationFactor;
+ 	attribute<Eur_yr> Kmi15_LO (BebouwingsObject) := Ki15_LO * NCW/mr15/AnnualisationFactor;
+@@ -342,6 +351,7 @@ template GebouwOptieT
+ 		  Kji_GV * S_gv          * BC/BTW_Factor_gv
+ 		+ Kji_LO * S_lo          * BC/BTW_Factor
+ 		+ Kji_LTAS               * BC/BTW_Factor
++		+ Kji_Meterkast          * BC/BTW_Factor
+ 		+ (Kj_OH_LO + Kj_Adm_LO) * BC/BTW_Factor
+ 		+ Kj_gv_incentive        * BC/BTW_Factor
+ 		;
+@@ -350,6 +360,7 @@ template GebouwOptieT
+ 		  Kmi_GV
+ 		+ Kmi_LO
+ 		+ Kmi_LTAS
++		+ Kmi_Meterkast
+ 		+ (Kj_OH_LO + Kj_Adm_LO)
+ 		+ Km_verbruik;
+ 
